@@ -66,7 +66,7 @@ All **11 high-ROI engineering helpers** live in `src/jev_kit/`, built on the sha
 | 3 | **Knowledge & Hygiene** | `jev_dedup.py` | Checks open GitHub issues for duplicates before filing a new issue | **100%** follow rate | Deterministic lexical prefilter + advisory hint only (`unknown` on failure; never auto-closes) |
 | 4 | **CI & Build Velocity** | `jev_route.py` | Routes PRs/diffs to review class (`1`–`3`) and coder tier | **100%** follow rate | Deterministic security-glob (`class >= 3`) and logic-home (`class >= 2`) floors; Jev can raise risk, never lower it |
 | 5 | **Knowledge & Hygiene** | `jev_recall.py` | Pre-ranks and deduplicates wide `ai-memory` SQLite recall results | **`< 65%`** JSON bytes (TOON) | Read-only SQLite URI (`?mode=ro`); priority-10 directives passed verbatim, never dropped or summarized |
-| 6 | **Security & Supply-Chain** | `jev_airlock.py` | Screens untrusted external text (public issues, PR comments, external logs) for prompt injection | Single-pass TOON verdict | Fail-closed `QUARANTINE` on injection signals, low confidence (`< 0.80`), or API unavailability |
+| 6 | **Security & Supply-Chain** | `jev_airlock.py` | Layer 1 untrusted-intake airlock: screens external issues, PR comments, and logs for prompt injection, role spoofing, exfil beacons, and obfuscated blobs | `airlock.v1` envelope + 96-bit nonce framing | Fail-closed `QUARANTINE` (`frame_nonce=null`, `framed_text=null`); sticky `tainted=true` & `authority_origin="external_untrusted"` even on `SAFE` |
 | 7 | **Security & Supply-Chain** | `jev_cve_triage.py` | Triages Dependabot / `cargo-audit` / SBOM JSON advisories against repository usage | Compact TOON triage list | Deterministic CVSS v3.0/v3.1 parsing; high, critical, or unknown severities fail closed to escalate |
 | 8 | **Reliability & Release** | `jev_soak_triage.py` | Scans GB-scale multi-node soak & fleet logs for anomalies and panics | GB-scale → compact TOON report | Bounded streaming tail/window scan; deterministic error/panic extraction fallback |
 | 9 | **Knowledge & Hygiene** | `jev_doc_drift.py` | Screens Markdown/HTML docs against code/CLI surfaces for claim drift | Prioritized drift candidates | Deterministic claim extraction + confidence floor; advisory list verified against source of truth |
@@ -87,7 +87,7 @@ Verified stdlib-only local microbenchmarks (zero third-party runtime packages):
 
 - **`import jev`:** **`3.9 ms`** (lazy stdlib imports keep heavy HTTP/TLS/argparse modules off the cold CLI path)
 - **`redact(2 MiB)`:** **`38 ms`** (ASCII C-level literal pre-filtering + linear-time ReDoS-free regexes)
-- **`jev_airlock.prescreen(32 KiB)`:** **`1.0 ms`** (zero-cost deterministic injection, Unicode bidi/tag, and pipe-to-shell pre-screen before any network call)
+- **`jev_airlock.prescreen(32 KiB)`:** **`1.4 ms`** (zero-cost deterministic linear-time injection, role-spoof, Markdown exfil beacon, obfuscated hex/base64 blob, Unicode bidi/tag, and pipe-to-shell pre-screen before any network call)
 - **`jev_soak_triage` 30k-line scan:** **`21.8 ms`** (single-pass whole-buffer redaction + literal pre-filter + hard-error/cluster pass)
 - **Bounded 4-way concurrent multi-batching:** multi-batch helpers dispatch up to 4 concurrent calls (`ThreadPoolExecutor`) with deterministic output ordering and single-batch `saved_bytes` attribution
 - **Compact wire transport:** `Accept-Encoding: gzip` response decompression + compact JSON requests (`separators=(",", ":")`)
@@ -154,6 +154,11 @@ Untrusted / Bulk Engineering Artifacts (CI logs, CVEs, GitHub issues, soak logs,
 - **Redact-then-cut invariant:** Shortened strings always pass through `redact_then_cut()` so a credential straddling a slice boundary is dropped completely rather than partially exposed.
 - **Transport safety:** Strict `https://` enforcement (plain `http://` only for loopback test endpoints `127.0.0.1`, `localhost`, `::1`), `_NoRedirect` handler blocking all `3xx` redirects so bearer keys never leak cross-host, and explicit model pinning (`JEV_MODEL`, refusing unpinned aliases like `jev-latest`).
 - **Filesystem & numeric safety:** `O_NOFOLLOW | O_NONBLOCK` + `S_ISREG` regular-file verification, linear-time ReDoS-free regexes, `math.isfinite()` guards against `NaN`/`Inf` confidence injection, and zero third-party runtime dependencies.
+- **4-Layer Defense-in-Depth Untrusted Intake Architecture:** No single classifier (including `jev_airlock.py` alone) is a 100% guarantee against prompt injection. Untrusted external text is isolated across four layers:
+  1. **Layer 1 (`jev_airlock.py --structured-envelope`):** $0 linear-time pre-screen (role-spoof tokens, Markdown exfil image beacons, obfuscated hex/base64 blobs, Unicode smuggling) + fail-closed `QUARANTINE` + 96-bit per-run cryptographic nonce framing (`<UNTRUSTED_DATA_<nonce>>`) emitted **only** on `SAFE`.
+  2. **Layer 2 (Zero-Capability Reader Sandbox):** zero write, zero shell, zero secrets, zero network when reading a `SAFE` envelope.
+  3. **Layer 3 (Dual-LLM Data-vs-Control Separation):** reduce the `SAFE` nonce-framed envelope into a strict closed JSON summary (`{component, symptom, repro_steps}`) before a privileged agent sees it.
+  4. **Layer 4 (Sticky Cryptographic Taint):** permanent `authority_origin: "external_untrusted"`, `tainted: true`, `max_privilege: "read_only_sandbox_only"`, `allow_direct_execution: false` metadata mapping 1-to-1 into `ai-memory v1.1.0` `AuthorityOrigin` so external text can never override signed `OperatorDirective` rules.
 
 See [SECURITY.md](SECURITY.md) for full details and vulnerability reporting.
 
