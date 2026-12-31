@@ -1,0 +1,129 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify (${{ matrix.os }} / Python ${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Run unit tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Run --self-test on all helpers that support it
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          import subprocess
+          import sys
+
+          kit_dir = pathlib.Path("src/jev_kit")
+          ran = 0
+          for script in sorted(kit_dir.glob("*.py")):
+              if script.name.startswith("__"):
+                  continue
+              text = script.read_text(encoding="utf-8")
+              if "--self-test" not in text:
+                  continue
+              print(f"Running {script} --self-test ...")
+              proc = subprocess.run([sys.executable, str(script), "--self-test"], check=False)
+              if proc.returncode != 0:
+                  print(f"FAIL: {script} --self-test exited {proc.returncode}", file=sys.stderr)
+                  sys.exit(proc.returncode)
+              ran += 1
+          print(f"Self-tests passed: {ran} helper(s)")
+          PY
+
+      - name: Audit zero third-party imports (stdlib-only)
+        run: |
+          python3 - <<'PY'
+          import ast
+          import pathlib
+          import sys
+
+          kit_dir = pathlib.Path("src/jev_kit")
+          local_modules = {p.stem for p in kit_dir.glob("*.py")}
+          allowed = set(sys.stdlib_module_names) | local_modules | {"fleet_config"}
+          violations = []
+
+          for script in sorted(kit_dir.glob("*.py")):
+              tree = ast.parse(script.read_text(encoding="utf-8"), filename=str(script))
+              for node in ast.walk(tree):
+                  if isinstance(node, ast.Import):
+                      for alias in node.names:
+                          root = alias.name.split(".")[0]
+                          if root not in allowed:
+                              violations.append(f"{script}:{node.lineno}: third-party import '{alias.name}'")
+                  elif isinstance(node, ast.ImportFrom):
+                      if node.level == 0 and node.module:
+                          root = node.module.split(".")[0]
+                          if root not in allowed:
+                              violations.append(f"{script}:{node.lineno}: third-party from-import '{node.module}'")
+
+          if violations:
+              print("\n".join(violations), file=sys.stderr)
+              sys.exit(1)
+          print(f"Stdlib-only audit passed across {len(local_modules)} module(s).")
+          PY
+
+      - name: Verify docs, Pages site, and Apache-2.0 legal footer
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          import sys
+
+          required_files = [
+              "LICENSE",
+              "NOTICE",
+              "SECURITY.md",
+              "README.md",
+              "docs/.nojekyll",
+              "docs/index.html",
+              "docs/use-cases.md",
+          ]
+          missing = [p for p in required_files if not pathlib.Path(p).is_file()]
+          if missing:
+              print("Missing required files:", missing, file=sys.stderr)
+              sys.exit(1)
+
+          html = pathlib.Path("docs/index.html").read_text(encoding="utf-8")
+          required_markers = [
+              "AlphaOne LLC",
+              "Apache License 2.0",
+              "1. Copyright, Open-Source License",
+              "2. Limitation of Liability",
+              "3. Security, Cryptography, Self-Assessment",
+              "4. No Endorsement",
+              "5. No Professional Advice",
+              "6. Forward-Looking Statements",
+              "LICENSE",
+              "NOTICE",
+              "SECURITY.md",
+          ]
+          missing_markers = [m for m in required_markers if m not in html]
+          if missing_markers:
+              print("docs/index.html missing legal markers:", missing_markers, file=sys.stderr)
+              sys.exit(1)
+          print("Docs & Apache-2.0 legal footer audit passed.")
+          PY

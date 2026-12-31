@@ -1,0 +1,810 @@
+<!--
+  Copyright 2026 AlphaOne LLC
+  SPDX-License-Identifier: Apache-2.0
+  jev-engineering-kit landing page. Open-source project site (GitHub Pages).
+  Self-contained static HTML/CSS/SVG/JS with zero third-party CDNs or trackers.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>jev-engineering-kit — System One fast-path helpers for AI engineering</title>
+<meta name="description" content="jev-engineering-kit is an open-source (Apache License 2.0), zero-dependency Python toolkit showing how software engineering teams pair TypeSafe Jev (System One) fast-path helpers with frontier coding agents and ai-memory.">
+<link rel="canonical" href="https://alphaonedev.github.io/jev-engineering-kit/">
+<meta name="theme-color" content="#0c0b08">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#f4f0e8; --bg2:#ebe4d6; --panel:#fcf9f3; --raise:#f8f4ec;
+  --ink:#1a1712; --ink-soft:#7a7161; --ink-mid:#544b3d;
+  --line:#ddd4c2; --line-soft:#e9e2d4; --line-strong:#b9ad95;
+  --dg-stroke:#6b6150; --dg-stroke-soft:#7a7161; --dg-box:#ebe4d4; --dg-zone:#e2d9c5;
+  --dg-teal-soft:#cfe0d6; --dg-slate-soft:#d2dde6; --dg-accent-soft:#ecdcb4; --dg-bad-soft:#f0d2c4; --dg-bad-ink:#8f3a26;
+  --accent:#b07d10; --accent-deep:#8a6314; --accent-soft:#f2e8cf; --accent-ink:#6e4f0f;
+  --teal:#1c5245; --teal-soft:#dfeae3; --teal-ink:#134034;
+  --gold:#8a6d1a; --on-accent:#211a0a;
+  --good:#2f7d5b; --vital:#2f7d5b; --vital-soft:#dbeee5; --vital-ink:#1f6547;
+  --degraded:#a9741a; --degraded-soft:#f4ebd4;
+  --critical:#c5344c; --critical-soft:#f7dee3;
+  --slate:#3d5a73; --slate-soft:#e2e8ec;
+  --glow:rgba(47,125,91,.14);
+  --disp:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Monaco,Consolas,"Liberation Mono",monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --bg:#0c0b08; --bg2:#120f0a; --panel:#15130e; --raise:#191610;
+  --ink:#f3eee3; --ink-soft:#988f7f; --ink-mid:#bdb2a0;
+  --line:#2a2619; --line-soft:#1f1c13; --line-strong:#4d4533;
+  --dg-stroke:#8a7f6b; --dg-stroke-soft:#988f7f; --dg-box:#1b1811; --dg-zone:#14120d;
+  --dg-teal-soft:#12251f; --dg-slate-soft:#121a21; --dg-accent-soft:#241c0c; --dg-bad-soft:#2c1017; --dg-bad-ink:#f0607d;
+  --accent:#e3ad33; --accent-deep:#caa02a; --accent-soft:#241c0c; --accent-ink:#f2c968;
+  --teal:#3d7565; --teal-soft:#12251f; --teal-ink:#8fd0bd;
+  --gold:#c9a84e; --on-accent:#1a1207;
+  --good:#4cba86; --vital:#4cba86; --vital-soft:#12251f; --vital-ink:#7ceab9;
+  --degraded:#e3a838; --degraded-soft:#241c0c;
+  --critical:#f0607d; --critical-soft:#2c1017;
+  --slate:#86a7c2; --slate-soft:#121a21;
+  --glow:rgba(76,186,134,.16);
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0c0b08; --bg2:#120f0a; --panel:#15130e; --raise:#191610;
+  --ink:#f3eee3; --ink-soft:#988f7f; --ink-mid:#bdb2a0;
+  --line:#2a2619; --line-soft:#1f1c13; --line-strong:#4d4533;
+  --dg-stroke:#8a7f6b; --dg-stroke-soft:#988f7f; --dg-box:#1b1811; --dg-zone:#14120d;
+  --dg-teal-soft:#12251f; --dg-slate-soft:#121a21; --dg-accent-soft:#241c0c; --dg-bad-soft:#2c1017; --dg-bad-ink:#f0607d;
+  --accent:#e3ad33; --accent-deep:#caa02a; --accent-soft:#241c0c; --accent-ink:#f2c968;
+  --teal:#3d7565; --teal-soft:#12251f; --teal-ink:#8fd0bd;
+  --gold:#c9a84e; --on-accent:#1a1207;
+  --good:#4cba86; --vital:#4cba86; --vital-soft:#12251f; --vital-ink:#7ceab9;
+  --degraded:#e3a838; --degraded-soft:#241c0c;
+  --critical:#f0607d; --critical-soft:#2c1017;
+  --slate:#86a7c2; --slate-soft:#121a21;
+  --glow:rgba(76,186,134,.16);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.wrap{max-width:1100px;margin:0 auto;padding:0 24px}
+@media(max-width:560px){.wrap{padding:0 16px}}
+a{color:var(--accent-ink);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+h1,h2,h3,h4{font-family:var(--disp);margin:0;line-height:1.08;font-weight:800;letter-spacing:-.025em}
+code,pre{font-family:var(--mono)}
+code{font-size:.86em;background:var(--bg2);border:1px solid var(--line-soft);border-radius:5px;padding:.08em .36em;color:var(--ink)}
+.eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:10px}
+
+/* banner */
+.am-banner{display:flex;align-items:center;justify-content:center;gap:6px 16px;flex-wrap:wrap;background:var(--vital-soft);color:var(--ink);font:600 12px/1.4 var(--mono);padding:8px 16px;border-bottom:1px solid var(--line);text-align:center}
+.am-banner span{display:inline-flex;align-items:center;gap:8px}
+.am-banner i{width:8px;height:8px;border-radius:50%;background:var(--vital);box-shadow:0 0 0 3px var(--glow);display:inline-block}
+.am-banner b{color:var(--vital-ink)}
+.am-banner a{color:var(--accent-ink);border-bottom:1px solid currentColor;text-decoration:none}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;align-items:center;justify-content:space-between;gap:14px;height:62px;max-width:1100px;margin:0 auto;padding:0 24px}
+@media(max-width:560px){.nav-in{padding:0 16px}}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--disp);font-weight:800;font-size:17px;letter-spacing:-.02em;color:var(--ink)}
+.brand:hover{text-decoration:none}
+.brand .mk{width:22px;height:22px;flex:none}
+.nav-links{display:flex;gap:20px;align-items:center}
+.nav-links a{color:var(--ink-mid);font-size:14px;font-weight:500}
+.nav-links a:hover{color:var(--ink);text-decoration:none}
+.nav-cta{font-family:var(--sans);font-size:13.5px;font-weight:700;color:var(--on-accent);background:var(--accent);border-radius:8px;padding:8px 14px;white-space:nowrap}
+.nav-cta:hover{filter:brightness(1.07);text-decoration:none}
+@media(max-width:860px){.nav-links{display:none}}
+
+/* hero */
+.hero{padding:64px 0 48px;position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(80% 70% at 82% 0,var(--accent-soft),transparent 60%);opacity:.75;pointer-events:none}
+.hero-in{position:relative}
+.pill-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:20px}
+.pill-top{display:inline-flex;align-items:center;gap:9px;font-family:var(--mono);font-size:12px;color:var(--ink);font-weight:600;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));background:var(--panel);border-radius:30px;padding:6px 14px}
+.pill-top .d{width:7px;height:7px;border-radius:50%;background:var(--vital);box-shadow:0 0 0 3px var(--glow)}
+h1.hero-h{font-size:clamp(36px,6vw,64px);font-weight:900;letter-spacing:-.035em;line-height:1.03;text-wrap:balance}
+h1.hero-h .a{color:var(--accent)}
+.hero-sub{font-size:clamp(16px,2vw,19.5px);color:var(--ink-mid);max-width:70ch;margin:20px 0 0;line-height:1.56}
+.hero-sub b{color:var(--ink);font-weight:600}
+.rigor-strip{margin-top:24px;background:linear-gradient(160deg,color-mix(in srgb,var(--accent-soft) 50%,var(--panel)),var(--panel));border:1px solid color-mix(in srgb,var(--accent) 36%,var(--line));border-radius:16px;padding:16px 18px}
+.rigor-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.rigor-kicker{font-family:var(--mono);font-size:11px;letter-spacing:.09em;text-transform:uppercase;font-weight:700;color:var(--accent-ink)}
+.rigor-note{font-family:var(--mono);font-size:11px;color:var(--ink-soft)}
+.rigor-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+@media(max-width:920px){.rigor-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.rigor-grid{grid-template-columns:1fr}}
+.rcard{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:11px 13px}
+.rcard .rv{font-family:var(--disp);font-size:22px;font-weight:800;letter-spacing:-.025em;color:var(--ink);line-height:1.1}
+.rcard .rv.vital{color:var(--vital)}
+.rcard .rl{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--ink-mid);margin-top:4px}
+.rcard .rs{font-family:var(--mono);font-size:10.5px;color:var(--ink-soft);margin-top:2px;line-height:1.35}
+.hero-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.btn{font-family:var(--sans);font-size:14.5px;font-weight:700;border-radius:10px;padding:11px 19px;cursor:pointer;border:1px solid transparent;transition:.15s;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{text-decoration:none}
+.btn.primary{background:var(--accent);color:var(--on-accent)}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.teal{background:var(--teal);color:#f3eee3}
+.btn.teal:hover{filter:brightness(1.08)}
+.btn.ghost{background:var(--panel);color:var(--ink);border-color:var(--line);font-weight:600}
+.btn.ghost:hover{border-color:var(--accent);color:var(--accent-ink)}
+
+/* sections */
+section{padding:60px 0;border-bottom:1px solid var(--line)}
+section.alt{background:var(--bg2)}
+.sec-h{max-width:74ch;margin-bottom:28px}
+.sec-h h2{font-size:clamp(26px,3.6vw,38px);font-weight:800;letter-spacing:-.025em;text-wrap:balance;line-height:1.06}
+.sec-h h2 .a{color:var(--accent)}
+.sec-h p{font-size:15.5px;color:var(--ink-mid);margin:12px 0 0;line-height:1.6}
+.sec-h p b{color:var(--ink);font-weight:600}
+
+/* SVG architecture figure */
+.fig{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.fig svg{display:block;width:100%;height:auto;min-width:860px}
+.dg text{font-family:var(--mono);font-size:11.5px;fill:var(--ink)}
+.dg .t-h{font-family:var(--disp);font-size:13.5px;font-weight:800;fill:var(--ink)}
+.dg .t-s{font-size:10.5px;fill:var(--ink-mid)}
+.dg .t-a{fill:var(--accent-ink);font-weight:700}
+.dg .t-teal{fill:var(--teal-ink);font-weight:700}
+.dg .box{fill:var(--dg-box);stroke:var(--dg-stroke);stroke-width:1.4}
+.dg .box.acc{fill:var(--dg-accent-soft);stroke:var(--accent-deep);stroke-width:1.6}
+.dg .box.teal{fill:var(--dg-teal-soft);stroke:var(--teal);stroke-width:1.5}
+.dg .box.bad{fill:var(--dg-bad-soft);stroke:var(--critical);stroke-width:1.4}
+.dg .wire{fill:none;stroke:var(--dg-stroke);stroke-width:1.7}
+.dg .wire.acc{stroke:var(--accent-deep);stroke-width:2}
+.dg .wire.teal{stroke:var(--teal);stroke-width:2}
+.figcap{font-family:var(--mono);font-size:12px;color:var(--ink-soft);margin:12px 0 0;line-height:1.55}
+.figcap b{color:var(--ink-mid)}
+
+/* use case category headers & cards */
+.cat-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px;margin:34px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.cat-head:first-of-type{margin-top:0}
+.cat-head h3{font-size:20px;font-weight:800;letter-spacing:-.015em}
+.cat-head span{font-family:var(--mono);font-size:11.5px;color:var(--ink-soft)}
+.uc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+@media(max-width:420px){.uc-grid{grid-template-columns:1fr}}
+.uc-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:10px;transition:border-color .18s}
+.uc-card:hover{border-color:var(--accent)}
+.uc-card.sec-top{border-top:3px solid var(--critical)}
+.uc-card.ci-top{border-top:3px solid var(--accent)}
+.uc-card.rel-top{border-top:3px solid var(--teal)}
+.uc-card.kn-top{border-top:3px solid var(--slate)}
+.uc-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.uc-file{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--accent-ink);background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));border-radius:6px;padding:2px 8px}
+.uc-roi{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--vital-ink);background:var(--vital-soft);border:1px solid color-mix(in srgb,var(--vital) 35%,var(--line));border-radius:20px;padding:2px 9px}
+.uc-card h4{font-size:17.5px;font-weight:800;letter-spacing:-.015em;margin:0}
+.uc-card p{margin:0;font-size:13.5px;color:var(--ink-mid);line-height:1.54}
+.uc-card p b{color:var(--ink)}
+.uc-inv{font-size:12.5px;color:var(--ink-mid);background:var(--raise);border:1px solid var(--line-soft);border-radius:10px;padding:9px 11px;line-height:1.48}
+.uc-inv b{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--teal-ink);display:block;margin-bottom:3px}
+.cli-box{margin-top:auto;position:relative;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 64px 10px 12px;cursor:pointer;overflow-x:auto}
+.cli-box code{background:none;border:0;padding:0;font-size:11.5px;color:var(--ink);white-space:nowrap;display:block}
+.cli-box .copy{position:absolute;top:7px;right:8px;font-family:var(--mono);font-size:10.5px;color:var(--ink-soft);border:1px solid var(--line);border-radius:6px;padding:2px 8px;background:var(--panel)}
+.cli-box:hover .copy{border-color:var(--accent);color:var(--accent-ink)}
+.cli-box.copied .copy{border-color:var(--good);color:var(--good)}
+
+/* tables & callouts */
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px}
+th,td{padding:11px 14px;border-bottom:1px solid var(--line-soft);text-align:left;vertical-align:top}
+th{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);font-weight:600;background:var(--raise)}
+td{color:var(--ink-mid)}
+td b{color:var(--ink)}
+tr:last-child td{border-bottom:0}
+.tag-keep{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--vital-ink);background:var(--vital-soft);border-radius:14px;padding:2px 8px;white-space:nowrap}
+.tag-cut{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--critical);background:var(--critical-soft);border-radius:14px;padding:2px 8px;white-space:nowrap}
+
+.explain{background:linear-gradient(160deg,var(--accent-soft),var(--panel));border:1px solid color-mix(in srgb,var(--accent) 34%,var(--line));border-radius:16px;padding:22px 24px;margin-top:20px}
+.explain h3{font-size:18px;font-weight:800;margin-bottom:8px}
+.explain p{margin:0 0 10px;font-size:14px;color:var(--ink-mid);line-height:1.58}
+.explain p:last-child{margin:0}
+.explain b{color:var(--ink)}
+
+/* two-col & feature grid */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+.col{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px}
+.col.tealed{border-color:color-mix(in srgb,var(--teal) 44%,var(--line))}
+.col .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--accent-ink);margin-bottom:10px}
+.col.tealed .lbl{color:var(--teal-ink)}
+.col h3{font-size:20px;font-weight:800}
+.col ul{margin:14px 0 0;padding:0;list-style:none}
+.col li{font-size:14px;color:var(--ink-mid);padding:8px 0 8px 20px;position:relative;border-top:1px solid var(--line-soft);line-height:1.5}
+.col li:first-child{border-top:none}
+.col li::before{content:"›";position:absolute;left:2px;color:var(--accent);font-weight:700}
+.col.tealed li::before{color:var(--teal-ink)}
+.col li b{color:var(--ink)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.feat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+.feat .fn{font-family:var(--mono);font-size:11.5px;color:var(--accent-ink);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.feat h3{font-size:17.5px;font-weight:800;margin:8px 0 6px}
+.feat p{margin:0;font-size:13.5px;color:var(--ink-mid);line-height:1.55}
+.feat p b{color:var(--ink)}
+
+/* Quickstart bar */
+.quickcmd{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--accent);border-radius:14px;padding:14px 16px;margin-top:20px;cursor:pointer}
+.quickcmd .q{font-family:var(--mono);font-size:11px;color:var(--accent);font-weight:700;flex:none}
+.quickcmd code{background:none;border:0;padding:0;font-size:13px;color:var(--ink);flex:1;overflow-x:auto;white-space:nowrap}
+.quickcmd .copy{font-family:var(--mono);font-size:11px;color:var(--ink-soft);border:1px solid var(--line);border-radius:6px;padding:4px 9px;flex:none;background:var(--bg2)}
+.quickcmd:hover .copy{border-color:var(--accent);color:var(--accent-ink)}
+.quickcmd.copied .copy{color:var(--good);border-color:var(--good)}
+
+/* Bulletproof 6-section Legal & Disclosures Footer (matching ai-memory-mcp) */
+.am-license-pill{
+  display:inline-flex;align-items:center;gap:7px;
+  font-family:var(--mono);font-size:11.5px;font-weight:600;
+  color:var(--accent-ink);background:var(--accent-soft);
+  border:1px solid color-mix(in srgb,var(--accent) 42%,var(--line));
+  border-radius:999px;padding:3px 11px;text-decoration:none;
+  letter-spacing:.02em;white-space:nowrap;
+}
+.am-license-pill:hover{border-color:var(--accent);text-decoration:none;filter:brightness(1.04)}
+.am-license-pill .am-dot{width:6px;height:6px;border-radius:50%;background:var(--vital);display:inline-block;flex:none}
+footer.am-legal{
+  background:var(--bg2);border-top:1px solid var(--line);color:var(--ink-soft);
+  font-family:var(--sans);padding:42px 24px 36px;text-align:left;
+}
+.am-legal-in{max-width:1100px;margin:0 auto}
+.am-legal-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;margin-bottom:22px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.am-legal-title{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);font-weight:600}
+.am-legal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 30px}
+@media(max-width:860px){.am-legal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.am-legal-grid{grid-template-columns:1fr}}
+.am-legal-col h5{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink);font-weight:600;margin:0 0 7px;line-height:1.35}
+.am-legal-col p{margin:0;font-size:11.5px;color:var(--ink-soft);line-height:1.58;font-family:var(--sans)}
+.am-legal-col a{color:var(--accent-ink);text-decoration:underline;text-underline-offset:2px}
+.am-legal-foot{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between;align-items:center;margin-top:26px;padding-top:16px;border-top:1px solid var(--line);font-family:var(--mono);font-size:11px;color:var(--ink-soft);line-height:1.6}
+.am-legal-foot b{color:var(--ink);font-weight:600}
+.am-legal-foot a{color:var(--accent-ink);text-decoration:none}
+.am-legal-foot a:hover{text-decoration:underline;text-underline-offset:2px}
+.am-legal-links{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+
+.themetog{position:fixed;right:16px;bottom:16px;font-family:var(--mono);font-size:12px;background:var(--panel);border:1px solid var(--line);color:var(--ink-mid);padding:8px 12px;border-radius:10px;cursor:pointer;z-index:60;box-shadow:0 8px 22px -10px rgba(0,0,0,.3)}
+.themetog:hover{border-color:var(--accent);color:var(--accent-ink)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<div class="am-banner">
+  <span><i></i><b>OPEN SOURCE &middot; APACHE LICENSE 2.0</b> Zero-dependency Python 3.11+ System One helpers for AI engineering teams &rarr; <a href="https://github.com/alphaonedev/jev-engineering-kit">github.com/alphaonedev/jev-engineering-kit</a></span>
+</div>
+
+<div class="nav"><div class="nav-in">
+  <a class="brand" href="./">
+    <svg class="mk" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" stroke="var(--accent)" stroke-width="1.6"/><path d="M7.5 12h9M12 7.5v9" stroke="var(--teal)" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="12" r="2.2" fill="var(--accent)"/></svg>
+    jev-engineering-kit
+  </a>
+  <nav class="nav-links" aria-label="Primary">
+    <a href="#architecture">Architecture</a>
+    <a href="#use-cases">11 Use Cases</a>
+    <a href="#telemetry">30-Day ROI</a>
+    <a href="#scheme">AI Scheme</a>
+    <a href="#security">Security</a>
+  </nav>
+  <a class="nav-cta" href="https://github.com/alphaonedev/jev-engineering-kit">GitHub</a>
+</div></div>
+
+<!-- 1. HERO & CORE THESIS -->
+<div class="hero"><div class="wrap hero-in">
+  <div class="pill-row">
+    <a class="pill-top" href="https://github.com/alphaonedev/jev-engineering-kit/blob/main/LICENSE"><span class="d"></span> Open Source &middot; Apache License 2.0 &middot; Python 3.11+ Stdlib Only</a>
+  </div>
+  <h1 class="hero-h">Stop burning frontier contexts<br>on <span class="a">System One grunt work.</span></h1>
+  <p class="hero-sub"><b>Frontier reasoning models should focus on architecture, code, and security — not grepping 4&nbsp;MB CI logs, triaging Dependabot JSON, scanning gigabyte soak logs, or reading untrusted public GitHub comments.</b></p>
+  <p class="hero-sub" style="margin-top:12px;font-size:clamp(14.5px,1.6vw,16.5px)"><b>jev-engineering-kit</b> is a universal, zero-dependency Python toolkit of <b>11 high-ROI, fail-closed helpers</b> built around <b>TypeSafe Jev (System One)</b> ~100&nbsp;ms batch calls, lossless <b>TOON</b> output (<code>&lt;&nbsp;65%</code> of JSON bytes on uniform records), deterministic code floors, and seamless integration with frontier coding agents and <a href="https://github.com/alphaonedev/ai-memory-mcp"><b>ai-memory</b></a>.</p>
+
+  <div class="quickcmd cmd" data-copy="git clone https://github.com/alphaonedev/jev-engineering-kit.git && cd jev-engineering-kit && export TYPESAFE_API_KEY=&quot;...&quot; && python3 -m unittest discover -s tests -v">
+    <span class="q">QUICKSTART</span>
+    <code>git clone https://github.com/alphaonedev/jev-engineering-kit.git &amp;&amp; export TYPESAFE_API_KEY="..." &amp;&amp; python3 -m unittest discover -s tests -v</code>
+    <span class="copy">Copy</span>
+  </div>
+
+  <div class="rigor-strip" aria-label="Key Toolkit Properties">
+    <div class="rigor-head">
+      <span class="rigor-kicker">Measured Production Engineering Discipline</span>
+      <span class="rigor-note">Self-assessed field telemetry &middot; Pinned model default <code>jev-1.13.0</code> &middot; Fail-closed by construction</span>
+    </div>
+    <div class="rigor-grid">
+      <div class="rcard"><div class="rv vital">40&times;&ndash;42&times;</div><div class="rl">CI &amp; Log Token ROI</div><div class="rs">~10.03M frontier tokens saved across 30 days</div></div>
+      <div class="rcard"><div class="rv">11 Tools</div><div class="rl">High-ROI Helpers</div><div class="rs">CI, Security, Reliability &amp; Knowledge Hygiene</div></div>
+      <div class="rcard"><div class="rv">~100 ms</div><div class="rl">System One Batch</div><div class="rs">Atomic Noul/Choice/Score in one HTTP call</div></div>
+      <div class="rcard"><div class="rv vital">&lt; 65%</div><div class="rl">TOON Wire Payload</div><div class="rs">30&ndash;65% typical savings vs JSON on uniform rows</div></div>
+      <div class="rcard"><div class="rv">0 Deps</div><div class="rl">Python Stdlib Only</div><div class="rs">No pip installs, no transitive supply-chain risk</div></div>
+    </div>
+  </div>
+
+  <div class="hero-cta">
+    <a class="btn primary" href="#use-cases">Explore All 11 Use Cases &rarr;</a>
+    <a class="btn teal" href="#telemetry">View 30-Day Empirical ROI</a>
+    <a class="btn ghost" href="https://github.com/alphaonedev/jev-engineering-kit/blob/main/docs/use-cases.md">Read Playbook (Markdown)</a>
+    <a class="btn ghost" href="https://github.com/alphaonedev/ai-memory-mcp">Explore ai-memory</a>
+  </div>
+</div></div>
+
+<!-- 2. ARCHITECTURE DIAGRAM -->
+<section id="architecture"><div class="wrap">
+  <div class="sec-h">
+    <div class="eyebrow">Architecture</div>
+    <h2>Control stays in code. <span class="a">Jev classifies; code decides.</span></h2>
+    <p>Every helper follows one disciplined five-stage pipeline: deterministic pre-filtering and pre-egress secret scrubbing happen locally before a single byte leaves the host, one batched System One call returns calibrated probabilities, and deterministic fail-closed code gates enforce safety floors before compact TOON output reaches your frontier agent or <b>ai-memory</b>.</p>
+  </div>
+
+  <div class="fig">
+    <svg class="dg" viewBox="0 0 980 230" role="img" aria-label="Five-stage fail-closed System One engineering pipeline">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 1 L10 5 L0 9 z" fill="var(--dg-stroke)"/>
+        </marker>
+        <marker id="arr-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 1 L10 5 L0 9 z" fill="var(--accent-deep)"/>
+        </marker>
+        <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 1 L10 5 L0 9 z" fill="var(--teal)"/>
+        </marker>
+      </defs>
+
+      <!-- Stage 1 -->
+      <rect class="box bad" x="14" y="34" width="166" height="124" rx="12"/>
+      <text class="t-s" x="28" y="56">STAGE 1 &middot; INGRESS</text>
+      <text class="t-h" x="28" y="76">Untrusted / Bulk</text>
+      <text class="t-h" x="28" y="94">Artifacts</text>
+      <text class="t-s" x="28" y="116">&bull; 4 MB CI &amp; soak logs</text>
+      <text class="t-s" x="28" y="132">&bull; CVE / SBOM JSON</text>
+      <text class="t-s" x="28" y="148">&bull; Public GitHub text</text>
+
+      <!-- Wire 1->2 -->
+      <line class="wire" x1="180" y1="96" x2="210" y2="96" marker-end="url(#arr)"/>
+
+      <!-- Stage 2 -->
+      <rect class="box" x="214" y="34" width="174" height="124" rx="12"/>
+      <text class="t-s" x="228" y="56">STAGE 2 &middot; LOCAL CODE</text>
+      <text class="t-h" x="228" y="76">Pre-Filter &amp; Secret</text>
+      <text class="t-h" x="228" y="94">Redactor</text>
+      <text class="t-s" x="228" y="116">&bull; O_NOFOLLOW|O_NONBLOCK</text>
+      <text class="t-s" x="228" y="132">&bull; Linear PEM/token scrub</text>
+      <text class="t-s" x="228" y="148">&bull; Scrub state + questions</text>
+
+      <!-- Wire 2->3 -->
+      <line class="wire acc" x1="388" y1="96" x2="418" y2="96" marker-end="url(#arr-acc)"/>
+
+      <!-- Stage 3 -->
+      <rect class="box acc" x="422" y="34" width="176" height="124" rx="12"/>
+      <text class="t-a" x="436" y="56">STAGE 3 &middot; SYSTEM ONE</text>
+      <text class="t-h" x="436" y="76">TypeSafe Jev</text>
+      <text class="t-h" x="436" y="94">Batch Call (~100ms)</text>
+      <text class="t-s" x="436" y="116">&bull; HTTPS-only, 0 redirects</text>
+      <text class="t-s" x="436" y="132">&bull; Pinned JEV_MODEL</text>
+      <text class="t-s" x="436" y="148">&bull; Noul / Choice / Score</text>
+
+      <!-- Wire 3->4 -->
+      <line class="wire acc" x1="598" y1="96" x2="628" y2="96" marker-end="url(#arr-acc)"/>
+
+      <!-- Stage 4 -->
+      <rect class="box" x="632" y="34" width="166" height="124" rx="12"/>
+      <text class="t-s" x="646" y="56">STAGE 4 &middot; FAIL-CLOSED</text>
+      <text class="t-h" x="646" y="76">Confidence Gate</text>
+      <text class="t-h" x="646" y="94">(&ge; 0.80) &amp; Floors</text>
+      <text class="t-s" x="646" y="116">&bull; NaN / Inf rejected</text>
+      <text class="t-s" x="646" y="132">&bull; Deterministic floors</text>
+      <text class="t-s" x="646" y="148">&bull; Compact TOON wire</text>
+
+      <!-- Wire 4->5 -->
+      <line class="wire teal" x1="798" y1="96" x2="828" y2="96" marker-end="url(#arr-teal)"/>
+
+      <!-- Stage 5 -->
+      <rect class="box teal" x="832" y="34" width="134" height="124" rx="12"/>
+      <text class="t-teal" x="846" y="56">STAGE 5 &middot; SYSTEM TWO</text>
+      <text class="t-h" x="846" y="76">Frontier Agent</text>
+      <text class="t-h" x="846" y="94">+ ai-memory</text>
+      <text class="t-s" x="846" y="116">&bull; Clean context</text>
+      <text class="t-s" x="846" y="132">&bull; Attested memory</text>
+      <text class="t-s" x="846" y="148">&bull; Deep reasoning</text>
+
+      <!-- Telemetry bottom bar -->
+      <rect class="box" x="214" y="178" width="584" height="36" rx="9"/>
+      <text class="t-s" x="234" y="200">Telemetry Loop: <tspan class="t-a">jev-usage.jsonl</tspan> (counts, latency, tokens, saved_bytes — never secrets) &rarr; <tspan class="t-teal">jev_usage.py</tspan> + <tspan class="t-teal">jev_mark.py</tspan></text>
+      <line class="wire" x1="510" y1="158" x2="510" y2="178" stroke-dasharray="4 3"/>
+    </svg>
+  </div>
+  <p class="figcap"><b>Fail-closed fallback:</b> If TypeSafe Jev is unreachable, times out, returns malformed/NaN probabilities, or scores below the <code>0.80</code> confidence floor, every helper degrades deterministically in code (<code>QUARANTINE</code>, <code>min-class=2/3</code>, high/critical CVE escalation, or bounded error-regex log tail) and exits cleanly without crashing the pipeline.</p>
+</div></section>
+
+<!-- 3. ALL 11 REUSABLE SOFTWARE ENGINEERING USE CASES -->
+<section id="use-cases" class="alt"><div class="wrap">
+  <div class="sec-h">
+    <div class="eyebrow">11 High-ROI Use Cases</div>
+    <h2>Purpose-built helpers across <span class="a">four engineering workflows.</span></h2>
+    <p>All <b>11 high-ROI helpers</b> live in <code>src/jev_kit/</code>, share one hardened batch client (<code>jev.py</code>) and lossless TOON codec (<code>toon.py</code>), and emit structured telemetry into <code>jev_usage.py</code> + <code>jev_mark.py</code>.</p>
+  </div>
+
+  <!-- Category A: CI & Build Velocity -->
+  <div class="cat-head">
+    <h3>1. CI &amp; Build Velocity</h3>
+    <span>3 helpers &middot; cuts multi-MB build logs and right-sizes review budgets</span>
+  </div>
+  <div class="uc-grid">
+    <div class="uc-card ci-top">
+      <div class="uc-meta"><span class="uc-file">jev_logcut.py</span><span class="uc-roi">40&times; Token ROI</span></div>
+      <h4>1. CI Failure Log Cutter</h4>
+      <p><b>Problem:</b> Frontier models waste huge context budgets scanning 1&ndash;4&nbsp;MB build and test logs just to find the failing assertion or compiler error. Splits the log tail into windows, pre-filters failure signals, and keeps top-k root-cause windows (<code>&le; 150</code> lines).</p>
+      <div class="uc-inv"><b>Fail-Closed Invariant</b>Whole-tail PEM &amp; secret redaction runs before windowing; <code>redact_then_cut</code> drops split tokens; deterministic error-regex + tail fallback if Jev is down.</div>
+      <div class="cli-box cmd" data-copy='python3 src/jev_kit/jev_logcut.py build-fail.log --question "why did integration tests fail" --top 3 --context 20'>
+        <code>python3 src/jev_kit/jev_logcut.py build-fail.log --question "why did tests fail"</code>
+        <span class="copy">Copy</span>
+      </div>
+    </div>
+
+    <div class="uc-card ci-top">
+      <div class="uc-meta"><span class="uc-file">jev_ci_class.py</span><span class="uc-roi">42&times; Token ROI</span></div>
+      <h4>2. CI Failure Root-Cause Classifier</h4>
+      <p><b>Problem:</b> Distinguishing real code regressions (<code>compile-error</code>, <code>test-red</code>, <code>gate-red</code>) from CI runner flakes (<code>infra-flake</code>, <code>timeout</code>) shouldn't require loading full logs into a reasoning session.</p>
+      <div class="uc-inv"><b>Fail-Closed Invariant</b><code>O_NOFOLLOW|O_NONBLOCK</code> regular-file opens, linear ReDoS-free redactor, <code>NaN</code>-safe confidence check; outputs <code>CI-CLASS: unknown</code> on any error.</div>
+      <div class="cli-box cmd" data-copy="REPO=owner/repo python3 src/jev_kit/jev_ci_class.py 1234567890">
+        <code>REPO=owner/repo python3 src/jev_kit/jev_ci_class.py 1234567890</code>
+        <span class="copy">Copy</span>
+      </div>
+    </div>
+
+    <div class="uc-card ci-top">
+      <div class="uc-meta"><span class="uc-file">jev_route.py</span><span class="uc-roi">100% Follow Rate</span></div>
+      <h4>4. Task Complexity &amp; Tier Router</h4>
+      <p><b>Problem:</b> Teams either over-spend heavy security reviews on docs PRs or under-review parser, auth, and crypto edits. Routes changed paths and titles to review class (<code>1</code>&ndash;<code>3</code>) and coder tier.</p>
+      <div class="uc-inv"><b>Fail-Closed Invariant</b><code>SECURITY_GLOBS</code> force <code>class &ge; 3</code>, non-prose paths force <code>class &ge; 2</code>, and capped/unreadable lists fail closed; Jev can raise risk, never lower it.</div>
+      <div class="cli-box cmd" data-copy='python3 src/jev_kit/jev_route.py --files "src/auth/tls.rs,tests/tls_test.rs" --title "Tighten peer cert verify"'>
+        <code>python3 src/jev_kit/jev_route.py --files "src/auth/tls.rs,tests/tls_test.rs" --title "Tighten TLS"</code>
+        <span class="copy">Copy</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Category B: Security & Supply-Chain Defense -->
+  <div class="cat-head">
+    <h3>2. Security &amp; Supply-Chain Defense</h3>
+    <span>2 helpers &middot; shields agents from prompt injection and advisory noise</span>
+  </div>
+  <div class="uc-grid">
+    <div class="uc-card sec-top">
+      <div class="uc-meta"><span class="uc-file">jev_airlock.py</span><span class="uc-roi">Fail-Closed Airlock</span></div>
+      <h4>6. Untrusted Input Prompt-Injection Airlock</h4>
+      <p><b>Problem:</b> Public GitHub issues, external PR comments, and third-party logs can embed prompt-injection instructions aimed at hijacking coding agents or leaking credentials.</p>
+      <div class="uc-inv"><b>Fail-Closed Invariant</b>Defaults to <code>QUARANTINE</code> on any injection signal, confidence <code>&lt; 0.80</code>, unreadable input, or Jev outage — untrusted text never silently passes as <code>SAFE</code>.</div>
+      <div class="cli-box cmd" data-copy='python3 src/jev_kit/jev_airlock.py untrusted-comment.txt --source "issue#123" --format toon'>
+        <code>python3 src/jev_kit/jev_airlock.py untrusted-comment.txt --source "issue#123"</code>
+        <span class="copy">Copy</span>
+      </div>
+    </div>
+
+    <div class="uc-card sec-top">
+      <div class="uc-meta"><span class="uc-file">jev_cve_triage.py</span><span class="uc-roi">CVSS v3.0/v3.1 Guard</span></div>
+      <h4>7. CVE / Supply-Chain Advisory Triage</h4>
+      <p><b>Problem:</b> Dependabot, <code>cargo-audit</code>, and SBOM scanners generate dense JSON advisories mixing unreachable dev-only crates with genuine production exposures.</p>
+      <div class="uc-inv"><b>Fail-Closed Invariant</b>Deterministic CVSS v3.0/v3.1 score parsing in code; every <code>HIGH</code>, <code>CRITICAL</code>, or <code>UNKNOWN</code> severity fails closed to escalate regardless of model score.</div>
+      <div class="cli-box cmd" data-copy="python3 src/jev_kit/jev_cve_triage.py audit-report.json --repo ai-memory-mcp --format toon">
+        <code>python3 src/jev_kit/jev_cve_triage.py audit-report.json --repo ai-memory-mcp</code>
+        <span class="copy">Copy</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Category C: Reliability & Release Qualification -->
+  <div class="cat-head">
+    <h3>3. Reliability &amp; Release Qualification</h3>
+    <span>2 helpers &middot; compresses gigabyte soak logs and eval regression matrices</span>
+  </div>
+  <div class="uc-grid">
+    <div class="uc-card rel-top">
+      <div class="uc-meta"><span class="uc-file">jev_soak_triage.py</span><span class="uc-roi">GB-Scale &rarr; TOON</span></div>
+      <h4>8. Multi-Node Soak &amp; Fleet Log Anomaly Triage</h4>
+      <p><b>Problem:</b> Multi-hour soak tests and distributed integration suites generate gigabytes of logs across nodes that cannot fit inside any frontier model prompt.</p>
+      <div class="uc-inv"><b>Fail-Closed Invariant</b>Bounded regular-file reads (<code>O_NOFOLLOW|O_NONBLOCK</code>), whole-window redaction, and deterministic panic/OOM/error extraction fallback when Jev is unreachable.</div>
+      <div class="cli-box cmd" data-copy="python3 src/jev_kit/jev_soak_triage.py soak-logs/ --top 8 --format toon">
+        <code>python3 src/jev_kit/jev_soak_triage.py soak-logs/ --top 8</code>
+        <span class="copy">Copy</span>
+      </div>
+    </div>
+
+    <div class="uc-card rel-top">
+      <div class="uc-meta"><span class="uc-file">jev_bench_cluster.py</span><span class="uc-roi">Root-Cause Clusters</span></div>
+      <h4>10. Benchmark &amp; Eval Failure Clusterer</h4>
+      <p><b>Problem:</b> When a change breaks 40 benchmark or eval cases simultaneously, inspecting every trace one by one hides the 2 or 3 shared root causes.</p>
+      <div class="uc-inv"><b>Fail-Closed Invariant</b>Scrubbed bounded trace excerpts; low-confidence failures remain in an explicit unclustered bucket so no failing eval case is ever silently dropped.</div>
+      <div class="cli-box cmd" data-copy="python3 src/jev_kit/jev_bench_cluster.py eval-failures.jsonl --max-cases 30 --format toon">
+        <code>python3 src/jev_kit/jev_bench_cluster.py eval-failures.jsonl --max-cases 30</code>
+        <span class="copy">Copy</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Category D: Knowledge, Issues & Documentation Hygiene -->
+  <div class="cat-head">
+    <h3>4. Knowledge, Issues &amp; Documentation Hygiene</h3>
+    <span>4 helpers &middot; prevents duplicate issues, memory bloat, doc drift, and unread R&amp;D queues</span>
+  </div>
+  <div class="uc-grid">
+    <div class="uc-card kn-top">
+      <div class="uc-meta"><span class="uc-file">jev_dedup.py</span><span class="uc-roi">100% Follow Rate</span></div>
+      <h4>3. GitHub Issue / PR Deduplication</h4>
+      <p><b>Problem:</b> Fast-moving agent fleets and automated test suites repeatedly file duplicate GitHub issues for the same defect, wasting triage and engineering lanes.</p>
+      <div class="uc-inv"><b>Fail-Closed Invariant</b>Deterministic lexical prefilter (top 12 open issues) + single choice call; advisory hint only (<code>DEDUP: likely #N</code>) — never auto-closes an issue.</div>
+      <div class="cli-box cmd" data-copy='REPO=owner/repo python3 src/jev_kit/jev_dedup.py "WAL checkpoint stalls under load" finding.md'>
+        <code>REPO=owner/repo python3 src/jev_kit/jev_dedup.py "WAL checkpoint stalls" finding.md</code>
+        <span class="copy">Copy</span>
+      </div>
+    </div>
+
+    <div class="uc-card kn-top">
+      <div class="uc-meta"><span class="uc-file">jev_recall.py</span><span class="uc-roi">&lt; 65% TOON Payload</span></div>
+      <h4>5. Compact Memory / Context Recall Pre-Ranker</h4>
+      <p><b>Problem:</b> Wide keyword recall from an agent memory database returns dozens of overlapping or superseded memories that bloat downstream prompts.</p>
+      <div class="uc-inv"><b>Fail-Closed Invariant</b>Read-only SQLite URI (<code>?mode=ro</code>, never <code>immutable=1</code>); priority-10 operator directives always pass verbatim; hard 32&nbsp;KiB output cap.</div>
+      <div class="cli-box cmd" data-copy='AI_MEMORY_DB=~/.local/share/ai-memory/ai-memory.db python3 src/jev_kit/jev_recall.py --query "TLS pinning" --k 5 --wide 30 --measure'>
+        <code>python3 src/jev_kit/jev_recall.py --query "TLS pinning" --k 5 --wide 30 --measure</code>
+        <span class="copy">Copy</span>
+      </div>
+    </div>
+
+    <div class="uc-card kn-top">
+      <div class="uc-meta"><span class="uc-file">jev_doc_drift.py</span><span class="uc-roi">Doc/Code Alignment</span></div>
+      <h4>9. Engineering Documentation Drift Detector</h4>
+      <p><b>Problem:</b> READMEs, CLI docs, and GitHub Pages sites quietly diverge from actual code, flags, and route inventories during rapid release waves.</p>
+      <div class="uc-inv"><b>Fail-Closed Invariant</b>Deterministic claim extraction + confidence-gated drift candidates citing exact file paths and lines for verification against the source of truth.</div>
+      <div class="cli-box cmd" data-copy="python3 src/jev_kit/jev_doc_drift.py --facts SHIPPED-FACTS.md docs/ --format toon">
+        <code>python3 src/jev_kit/jev_doc_drift.py --facts SHIPPED-FACTS.md docs/</code>
+        <span class="copy">Copy</span>
+      </div>
+    </div>
+
+    <div class="uc-card kn-top">
+      <div class="uc-meta"><span class="uc-file">jev_research_triage.py</span><span class="uc-roi">Ranked TOON Shortlist</span></div>
+      <h4>11. R&amp;D / Competitive Intelligence Ledger Triage</h4>
+      <p><b>Problem:</b> Teams accumulate dozens of research notes and competitive teardowns that need structured prioritization against the active roadmap without burning frontier review cycles.</p>
+      <div class="uc-inv"><b>Fail-Closed Invariant</b>Deterministic Markdown section parser + fail-closed <code>review-manually</code> fallback on low confidence or outage so high-signal notes are never dropped.</div>
+      <div class="cli-box cmd" data-copy="python3 src/jev_kit/jev_research_triage.py research-ledger.md --min-score 0.8 --format toon">
+        <code>python3 src/jev_kit/jev_research_triage.py research-ledger.md --min-score 0.8</code>
+        <span class="copy">Copy</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="explain">
+    <h3>Continuous Empirical ROI Telemetry: <code>jev_usage.py</code> + <code>jev_mark.py</code></h3>
+    <p>Every call made through <code>jev.py</code> appends one schema-v2 JSONL telemetry line (counts, latency, outcome, token usage, <code>saved_bytes</code> — <b>never secrets, state text, or answers</b>). Record operator/agent decisions with <code>jev_mark.py &lt;tag&gt; followed|overrode|n/a</code> and run <code>jev_usage.py --days 30 --format text</code> (or aggregate across SSH build runners via <code>--nodes host1,host2</code> and <code>JEV_PEER_LOG_PATH</code>) to prove which helpers pay for themselves and ruthlessly retire any that don't.</p>
+  </div>
+</div></section>
+
+<!-- 4. EMPIRICAL 30-DAY TELEMETRY & ANTI-PATTERNS CUT -->
+<section id="telemetry"><div class="wrap">
+  <div class="sec-h">
+    <div class="eyebrow">Empirical Field Data</div>
+    <h2>30-day production telemetry — <span class="a">and what we cut.</span></h2>
+    <p>Honest engineering measurements from a live 30-day multi-agent window (<b>1,154 System One calls</b>). We keep helpers that save millions of frontier tokens or achieve high operator trust, and we retire helpers that fail the data.</p>
+  </div>
+
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Helper / Pattern</th>
+          <th>Measured Field Result</th>
+          <th>Frontier Tokens Saved</th>
+          <th>Decision</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b><code>jev_logcut.py</code></b></td>
+          <td><b>40&times;</b> token ROI — frontier agent reads &le; 150 lines instead of multi-MB logs</td>
+          <td><b>~10.03M tokens</b> (combined with <code>ci-class</code>)</td>
+          <td><span class="tag-keep">KEEP</span></td>
+        </tr>
+        <tr>
+          <td><b><code>jev_ci_class.py</code></b></td>
+          <td><b>42&times;</b> token ROI — 1-line failure class replaces full CI log ingestion</td>
+          <td>*(included in ~10.03M above)*</td>
+          <td><span class="tag-keep">KEEP</span></td>
+        </tr>
+        <tr>
+          <td><b><code>jev_dedup.py</code></b></td>
+          <td><b>100%</b> follow rate — catches duplicate issues before spawning duplicate coding lanes</td>
+          <td>Eliminates duplicate agent runs</td>
+          <td><span class="tag-keep">KEEP</span></td>
+        </tr>
+        <tr>
+          <td><b><code>jev_route.py</code></b></td>
+          <td><b>100%</b> follow rate — deterministic security/logic path floors + fast tier routing</td>
+          <td>Right-sizes review &amp; coder tier</td>
+          <td><span class="tag-keep">KEEP</span></td>
+        </tr>
+        <tr>
+          <td><b><code>jev_recall.py</code> + <code>toon.py</code></b></td>
+          <td><b>&lt; 65%</b> of JSON bytes on uniform records (30&ndash;65% typical savings) + dedup</td>
+          <td>Compresses every memory recall turn</td>
+          <td><span class="tag-keep">KEEP</span></td>
+        </tr>
+        <tr>
+          <td><b>PR review rubric gating</b> *(retired)*</td>
+          <td><b>87.8%</b> below confidence floor; subjective open-ended review theater</td>
+          <td><b>0 tokens saved</b></td>
+          <td><span class="tag-cut">CUT</span></td>
+        </tr>
+        <tr>
+          <td><b>Short A2A message triage</b> *(retired)*</td>
+          <td><b>100%</b> below confidence floor; messages were already shorter than the prompt</td>
+          <td><b>0 tokens saved</b></td>
+          <td><span class="tag-cut">CUT</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="two" style="margin-top:20px">
+    <div class="col tealed">
+      <div class="lbl">Measured Local Performance &middot; Stdlib-Only Microbenchmarks</div>
+      <h3>Sub-40 ms local preprocessing &amp; bounded concurrency</h3>
+      <ul>
+        <li><b><code>import jev</code>:</b> <b>3.9&nbsp;ms</b> — lazy stdlib imports keep cold CLI startup minimal.</li>
+        <li><b><code>redact(2&nbsp;MiB)</code>:</b> <b>38&nbsp;ms</b> — ASCII C-level literal pre-filtering + linear-time regexes.</li>
+        <li><b><code>jev_airlock.prescreen(32&nbsp;KiB)</code>:</b> <b>1.0&nbsp;ms</b> — deterministic injection, Unicode bidi/tag, and pipe-to-shell pre-screen before egress.</li>
+        <li><b><code>jev_soak_triage</code> 30k-line scan:</b> <b>21.8&nbsp;ms</b> — single-pass whole-buffer redaction + literal pre-filter.</li>
+        <li><b>Wire &amp; batch efficiency:</b> bounded <b>4-way concurrent multi-batching</b> (deterministic ordering, single <code>saved_bytes</code> attribution) + <code>Accept-Encoding: gzip</code> decompression.</li>
+      </ul>
+    </div>
+    <div class="col">
+      <div class="lbl">What NOT to put on System One &middot; Anti-Patterns Cut</div>
+      <h3>Keep deep reasoning on frontier models</h3>
+      <ul>
+        <li><b>PR review rubric gating (<code>87.8%</code> below-floor):</b> subjective open-ended scoring fails confidence floors and saves zero frontier tokens.</li>
+        <li><b>Short A2A message triage (<code>100%</code> below-floor):</b> short inter-agent messages are already shorter than the classification prompt.</li>
+        <li><b>Deep code, security, requirements, and performance audits:</b> must remain <b>100% on frontier reasoning models + deterministic tools</b> — System One compresses bulk noise and applies code-floored classification, never replaces adversarial review.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<!-- 5. HOW IT FITS INTO AN AI ENGINEERING SCHEME (WITH AI-MEMORY) -->
+<section id="scheme" class="alt"><div class="wrap">
+  <div class="sec-h">
+    <div class="eyebrow">AI Engineering Scheme</div>
+    <h2>Drop-in fast path for <span class="a">any agent stack + ai-memory.</span></h2>
+    <p>Keep your product repository clean and dependency-free. <b>jev-engineering-kit</b> runs alongside Claude, Gemini, Codex, or custom agent orchestrators and plugs cleanly into <a href="https://github.com/alphaonedev/ai-memory-mcp"><b>ai-memory</b></a> as the durable endpoint memory substrate.</p>
+  </div>
+
+  <div class="two">
+    <div class="col">
+      <div class="lbl">System One &middot; jev-engineering-kit</div>
+      <h3>Fast, cheap, fail-closed pre-processing</h3>
+      <ul>
+        <li><b>Zero coupling to product code:</b> drops into CI workflows, git hooks, or developer/agent shells with zero <code>pip</code> dependencies.</li>
+        <li><b>Model-agnostic front door:</b> works identically in front of Claude, Gemini, Codex, or local reasoning agents.</li>
+        <li><b>TOON by default, JSON on demand:</b> human- and LLM-compact tabular TOON (<code>&lt; 65%</code> of JSON bytes on uniform records) plus <code>--format json</code> for scripts.</li>
+        <li><b>Empirical governance:</b> <code>jev_usage.py</code> + <code>jev_mark.py</code> continuously prove which helpers save tokens and earn operator trust.</li>
+      </ul>
+    </div>
+    <div class="col tealed">
+      <div class="lbl">System Two &middot; Frontier Agents + ai-memory</div>
+      <h3>Deep reasoning backed by attested memory</h3>
+      <ul>
+        <li><b>Protected context windows:</b> frontier models receive 150 curated failure lines, quarantined verdicts, or ranked recall sets instead of megabytes of noise.</li>
+        <li><b>Directive-safe memory recall:</b> <code>jev_recall.py</code> opens live SQLite <code>ai-memory</code> stores read-only (<code>?mode=ro</code>) and guarantees priority-10 directives pass verbatim.</li>
+        <li><b>Separation of duties:</b> System One hints advise and compress; frontier adversarial code/security reviewers and deterministic CI gates make final verdicts.</li>
+        <li><b>Apache-2.0 open stack:</b> zero vendor lock-in across both <code>jev-engineering-kit</code> and <code>ai-memory</code>.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<!-- 6. SECURITY GUARANTEES -->
+<section id="security"><div class="wrap">
+  <div class="sec-h">
+    <div class="eyebrow">Security Architecture</div>
+    <h2>Fail-closed guarantees <span class="a">from disk read to egress.</span></h2>
+    <p>Engineering helpers touch CI logs, secrets, advisories, and untrusted public comments. Every layer in <code>src/jev_kit/</code> is hardened against leakage, SSRF, ReDoS, symlink traversal, and numeric edge cases.</p>
+  </div>
+
+  <div class="grid">
+    <div class="feat">
+      <div class="fn">Pre-Egress Scrubbing</div>
+      <h3>Scrubs both <code>state</code> &amp; <code>questions</code></h3>
+      <p><code>jev.call_jev()</code> passes <b>both</b> <code>state</code> and <code>questions</code> through <code>scrub_state()</code> before serialization — whole-text PEM private-key removal, AWS keys, GitHub PATs, JWTs, Slack tokens, Bearer headers, URL credentials, and <code>redact_then_cut()</code> straddle-token drops.</p>
+    </div>
+    <div class="feat">
+      <div class="fn">Transport Hardening</div>
+      <h3>HTTPS-only &middot; Zero redirects</h3>
+      <p>Plain <code>http://</code> is refused everywhere except loopback test hosts (<code>127.0.0.1</code>, <code>localhost</code>, <code>::1</code>). A custom <code>_NoRedirect</code> handler rejects every <code>3xx</code> so your Bearer API key is never forwarded cross-host.</p>
+    </div>
+    <div class="feat">
+      <div class="fn">Filesystem Defense</div>
+      <h3><code>O_NOFOLLOW | O_NONBLOCK</code></h3>
+      <p>Local log and file readers refuse symlinks, avoid FIFO hangs, verify <code>S_ISREG</code> on the opened descriptor, and enforce strict byte ceilings before decoding.</p>
+    </div>
+    <div class="feat">
+      <div class="fn">Parser &amp; Numeric Safety</div>
+      <h3>ReDoS-free &amp; <code>NaN</code>-safe</h3>
+      <p>Every redaction regex runs in linear time (possessive quantifiers + literal trigger pre-filtering). Confidence extractors enforce <code>math.isfinite()</code> so <code>NaN</code> or <code>Inf</code> can never bypass a <code>&ge; 0.80</code> floor.</p>
+    </div>
+    <div class="feat">
+      <div class="fn">Pinned Model &amp; Floors</div>
+      <h3>No unpinned aliases</h3>
+      <p><code>JEV_MODEL</code> defaults to an explicit pinned version (<code>jev-1.13.0</code>) and refuses unpinned aliases like <code>jev-latest</code>. Code-owned floors ensure model uncertainty always escalates risk rather than silently downgrading.</p>
+    </div>
+    <div class="feat">
+      <div class="fn">Supply-Chain Hygiene</div>
+      <h3>Zero third-party dependencies</h3>
+      <p>Every module in <code>src/jev_kit/</code> uses Python 3.11+ stdlib only — enforced automatically in GitHub Actions by an AST import audit on every commit and pull request.</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- 7. VERBATIM BULLETPROOF 6-SECTION ALPHAONE LLC LEGAL DISCLAIMER FOOTER -->
+<footer class="am-legal legal"><div class="am-legal-in">
+  <div class="am-legal-head">
+    <span class="am-legal-title">Legal &amp; Disclosures</span>
+    <a class="am-license-pill" href="https://github.com/alphaonedev/jev-engineering-kit/blob/main/LICENSE"><span class="am-dot"></span>Open Source &middot; Apache License 2.0</a>
+  </div>
+  <div class="am-legal-grid">
+    <div class="am-legal-col">
+      <h5>1. Copyright, Open-Source License &amp; "AS IS" Disclaimer (Apache-2.0 &sect;7)</h5>
+      <p>&copy; 2026 AlphaOne LLC. All rights reserved. jev-engineering-kit is open-source software maintained by AlphaOne LLC and licensed under the Apache License, Version 2.0 ("Apache-2.0"). Unless required by applicable law or agreed to in writing, the software, documentation, configuration examples, and this site are provided on an "AS IS" and "AS AVAILABLE" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, express, implied, or statutory — including without limitation any implied warranties of merchantability, fitness for a particular purpose, title, quiet enjoyment, accuracy, or non-infringement — to the fullest extent permitted by applicable law. Governing terms are the <a href="https://github.com/alphaonedev/jev-engineering-kit/blob/main/LICENSE">LICENSE</a> and <a href="https://github.com/alphaonedev/jev-engineering-kit/blob/main/NOTICE">NOTICE</a> files in the repository.</p>
+    </div>
+    <div class="am-legal-col">
+      <h5>2. Limitation of Liability, Data Loss/Destruction, Lawful Use &amp; Indemnification (Apache-2.0 &sect;&sect;8&ndash;9)</h5>
+      <p>To the maximum extent permitted by applicable law, in no event and under no legal theory (whether in tort including negligence, contract, strict liability, or otherwise) shall AlphaOne LLC, its affiliates, contributors, officers, or maintainers be liable for any direct, indirect, incidental, special, exemplary, punitive, or consequential damages — including without limitation loss of profits, income, business, goodwill, business interruption, system failure, security breach, or any <strong>data loss, data corruption, data erasure, or data destruction</strong> — arising out of or relating to the use, inability to use, or reliance on the software, automated AI agent actions, or documentation, even if advised of the possibility of such damages. By downloading, deploying, or using jev-engineering-kit, you assume <strong>sole and full responsibility</strong> for testing, validating, securing, backing up, operating, and ensuring the strictly <strong>lawful use</strong> of every deployment in compliance with all applicable laws and regulations, and — to the fullest extent permitted by applicable law — you agree to <strong>indemnify, defend, and hold harmless</strong> AlphaOne LLC, its officers, affiliates, contributors, and maintainers from and against any claims, damages, liabilities, losses, and expenses arising out of your use, misuse, deployment, data loss or destruction, or violation of applicable law.</p>
+    </div>
+    <div class="am-legal-col">
+      <h5>3. Security, Cryptography, Self-Assessment &amp; Operator Compliance</h5>
+      <p>No software or security control is impenetrable or immune from vulnerabilities, compromise, misconfiguration, or misuse. Security and cryptographic controls (including encryption at rest, encryption in transit, attestation, quarantine, and active-defense modes) operate only when properly deployed, configured, provisioned, monitored, and maintained by the operator. Any security assessments, test results, benchmarks, capacity/sizing figures, or control mappings published on this site are self-assessed engineering measurements on specific test environments — not an independent third-party audit, government or industry accreditation, or legal compliance guarantee. Operators are solely responsible for independent security review, cryptographic key management, backup/recovery, export-control compliance (including EAR/ITAR where applicable), and regulatory compliance (including GDPR, HIPAA, PCI-DSS, NIST, and AI governance laws) in their jurisdiction.</p>
+    </div>
+    <div class="am-legal-col">
+      <h5>4. No Endorsement &middot; No Affiliation &middot; Standards &amp; Public-Sector References</h5>
+      <p>References to standards, government agencies, frameworks, enterprises, or public-sector use (including NSA hardening guidance, NIST, CIS, or Fortune 500, federal, state, county, or municipal environments) describe engineering design goals, conformance targets, or test baselines only. They do not constitute and must not be construed as certification, accreditation, authorization, endorsement, sponsorship, affiliation, or an existing customer relationship, unless separately confirmed in a signed writing and independently verifiable.</p>
+    </div>
+    <div class="am-legal-col">
+      <h5>5. No Professional Advice &middot; No Offer &middot; Commercial Separation</h5>
+      <p>All materials on this site are provided for general informational and technical documentation purposes only and do not constitute legal, regulatory, cybersecurity, tax, accounting, financial, or investment advice, nor an offer to sell or a solicitation of an offer to buy any product, service, or security. Any commercial support, enterprise agreements, or separate commercial offerings (including AgenticMem) are governed solely by definitive written agreements and are not part of, or granted under, the open-source Apache-2.0 license.</p>
+    </div>
+    <div class="am-legal-col">
+      <h5>6. Forward-Looking Statements &amp; Third-Party Names</h5>
+      <p>Statements regarding roadmaps, planned capabilities, performance targets, or release timing are forward-looking estimates based on current expectations, subject to risks, uncertainties, and change without notice, and are not binding commitments, promises, or guarantees of delivery. All third-party product names, trademarks, service marks, logos, and brands (including TypeSafe, TypeSafe Jev, GitHub, Python, Apache, Linux, and others) are the property of their respective owners and are used solely for identification; no endorsement or affiliation is implied.</p>
+    </div>
+  </div>
+  <div class="am-legal-foot">
+    <span><b>AlphaOne LLC</b> &middot; &copy; 2026. All rights reserved.</span>
+    <span class="am-legal-links">
+      <b>jev-engineering-kit &middot; Open Source &middot; Apache License 2.0</b>
+      &middot; <a href="https://github.com/alphaonedev/jev-engineering-kit/blob/main/LICENSE">LICENSE</a>
+      &middot; <a href="https://github.com/alphaonedev/jev-engineering-kit/blob/main/NOTICE">NOTICE</a>
+      &middot; <a href="https://github.com/alphaonedev/jev-engineering-kit/blob/main/SECURITY.md">SECURITY.md</a>
+    </span>
+  </div>
+</div></footer>
+
+<button class="themetog" id="themetog" type="button" aria-label="Toggle color theme">&#x25D0; theme</button>
+
+<script>
+document.querySelectorAll('.cmd').forEach(function(el){
+  el.addEventListener('click',function(){
+    var t=el.getAttribute('data-copy')||el.textContent.trim();
+    if(navigator.clipboard){navigator.clipboard.writeText(t).then(function(){
+      el.classList.add('copied');
+      var c=el.querySelector('.copy');
+      if(c){var o=c.textContent;c.textContent='Copied';setTimeout(function(){c.textContent=o;el.classList.remove('copied');},1200);}
+      else setTimeout(function(){el.classList.remove('copied');},1200);
+    });}
+  });
+});
+var tt=document.getElementById('themetog');
+try{var s=localStorage.getItem('jev-kit-theme');if(s)document.documentElement.setAttribute('data-theme',s);}catch(e){}
+if(tt){tt.addEventListener('click',function(){
+  var c=document.documentElement.getAttribute('data-theme');
+  var n=c==='dark'?'light':c==='light'?'dark':(matchMedia('(prefers-color-scheme:dark)').matches?'light':'dark');
+  document.documentElement.setAttribute('data-theme',n);
+  try{localStorage.setItem('jev-kit-theme',n);}catch(e){}
+});}
+</script>
+</body>
+</html>

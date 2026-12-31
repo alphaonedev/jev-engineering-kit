@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+.env
+jev-usage.jsonl
+.local-runs/
