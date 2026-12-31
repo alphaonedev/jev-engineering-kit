@@ -29,6 +29,7 @@ if str(SRC_DIR) not in sys.path:
 import jev  # noqa: E402
 import jev_ci_class  # noqa: E402
 import jev_logcut  # noqa: E402
+import jev_route  # noqa: E402
 import jev_usage  # noqa: E402
 import toon  # noqa: E402
 
@@ -618,6 +619,74 @@ class TestJevUsage(unittest.TestCase):
         )
         for bad in invalid:
             self.assertIsNone(jev_usage.parse_time(bad), repr(bad))
+
+
+class TestFormalProofJevHooks(unittest.TestCase):
+    def test_route_class3_floor_for_formal_specs_audit_and_check_proofs(self):
+        class3_paths = (
+            "formal/lean/AiMemory/Spec/AuthorityOrigin.lean",
+            "formal/lean/AiMemory/Spec/EnvelopeV3.lean",
+            "formal/lean/Spec/Kernel.lean",
+            "formal/spec/taint.lean",
+            "crates/core/formal/lean/AiMemory/Spec/Lattice.lean",
+            "formal/lean/AiMemory/Audit.lean",
+            "formal/check_proofs.py",
+            "formal/lean/check_proofs.py",
+        )
+        for path in class3_paths:
+            cls, reason = jev_route.class_floor([path])
+            self.assertEqual(cls, jev_route.CLASS_SECURITY, f"expected class 3 for {path}, got {cls} ({reason})")
+        # Proof-tactic files without touching locked Spec/Audit/check_proofs (or security keywords) stay at Class 2.
+        proof_cls, _ = jev_route.class_floor(["formal/lean/AiMemory/Proofs/EnvelopeV3.lean"])
+        self.assertEqual(proof_cls, jev_route.CLASS_PRODUCT)
+        # Proof files whose name itself hits a security glob (e.g. *auth*) still keep the Class 3 floor.
+        auth_proof_cls, _ = jev_route.class_floor(["formal/lean/AiMemory/Proofs/AuthorityOrigin.lean"])
+        self.assertEqual(auth_proof_cls, jev_route.CLASS_SECURITY)
+        # Plain correspondence markdown remains low-risk (floor 0).
+        doc_cls, _ = jev_route.class_floor(["formal/CORRESPONDENCE.md"])
+        self.assertEqual(doc_cls, 0)
+
+    def test_ci_class_deterministic_formal_proof_rules_and_priority(self):
+        cases = (
+            ("warning: declaration uses 'sorry'\n'taint_monotonic' depends on axioms: [propext, sorryAx]\n",
+             "lean-sorry-or-axiom"),
+            ("check_proofs: forbidden axiom in formal/lean/AiMemory/Spec/AuthorityOrigin.lean\n",
+             "lean-sorry-or-axiom"),
+            ("\x1b[31mCheck 1: foo.unwind.0\n  - Status: FAILURE\n  - Description: \"unwinding assertion loop 0\"\n"
+             "VERIFICATION:- FAILED\x1b[0m\n",
+             "kani-unwind-timeout"),
+            ("SUMMARY:\n ** 1 of 12 failed\nFailed Checks: assertion failed: taint must stay true\n"
+             "VERIFICATION:- FAILED\n",
+             "kani-counterexample"),
+            ("formal/lean/AiMemory/Proofs/EnvelopeV3.lean:42:6: error: unsolved goals\n",
+             "lean-build-red"),
+        )
+        with _make_scratch_dir() as tmp:
+            for idx, (body, expected) in enumerate(cases):
+                log_path = pathlib.Path(tmp) / f"case_{idx}.log"
+                log_path.write_text(body, encoding="utf-8")
+                with mock.patch.object(jev, "call_jev", side_effect=AssertionError("must not call LLM")):
+                    out = jev_ci_class.run(str(log_path), "owner/repo")
+                self.assertEqual(out, f"CI-CLASS: {expected} p=1.0 file")
+        # Non-formal logs return None from classify_formal_proof and fall through to Jev as usual.
+        self.assertIsNone(jev_ci_class.classify_formal_proof("test result: FAILED. 0 passed; 1 failed"))
+        self.assertIsNone(jev_ci_class.classify_formal_proof(jev_ci_class.REDACTION_FAILED))
+
+    def test_logcut_prefilter_and_fallback_capture_kani_and_lean_signals(self):
+        lines = [f"cbmc step {i}: routine progress" for i in range(1, 200)]
+        lines[75] = "Status: FAILURE"
+        lines[76] = "Failed Checks: operator_directive_dominance"
+        lines[77] = "Concrete playback unit test generated"
+        lines[140] = "formal/lean/AiMemory/Proofs/AuthorityOrigin.lean:18:2: unsolved goals"
+        windows = jev_logcut.make_windows(lines, 10)
+        selected = jev_logcut.prefilter(lines, windows, "why did kani harness fail")
+        # Both windows containing the Kani failure (idx 7) and Lean failure (idx 14) must be kept.
+        self.assertIn(7, selected)
+        self.assertIn(14, selected)
+        # Fallback mode (Jev unavailable) must keep the failing lines too.
+        segs = jev_logcut.fallback_numbers(lines)
+        kept_line_nos = {n for a, b in segs for n in range(a, b + 1)}
+        self.assertTrue({76, 77, 78, 141}.issubset(kept_line_nos))
 
 
 if __name__ == "__main__":

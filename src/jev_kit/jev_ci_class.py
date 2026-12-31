@@ -90,6 +90,25 @@ LINE_LITERAL_TRIGGERS = dict(zip((pattern for pattern, _ in LINE_REDACTIONS), (
     (("ghp_", "gho_", "ghu_", "ghs_", "ghr_", "github_pat_"), False),
     (("AKIA",), False),
 ), strict=True))
+ANSI_SGR_RE = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
+# Deterministic formal-verification failure rules (Kani / Lean 4; #10873/#10874). Checked in strict priority order on
+# ANSI-stripped, already-redacted text before any Jev LLM call; every pattern is linear-time (no nested quantifiers).
+FORMAL_SORRY_AXIOM_RE = re.compile(
+    r"(?:declaration uses 'sorry'|\bsorryAx\b|disallowed axiom|check_proofs:\s*forbidden\s+(?:sorry|admit|axiom|unsafe))",
+    re.I,
+)
+FORMAL_KANI_UNWIND_RE = re.compile(
+    r"(?:unwinding assertion|(?:\bkani\b|\bcbmc\b)[^\n]{0,80}(?:timed out|timeout exceeded))",
+    re.I,
+)
+FORMAL_KANI_COUNTEREXAMPLE_RE = re.compile(
+    r"(?:VERIFICATION:-\s*FAILED|Concrete playback unit test)",
+    re.I,
+)
+FORMAL_LEAN_BUILD_RE = re.compile(
+    r"(?:\.lean:\d+:\d+:\s*error:|\blake:\s*error:|error:\s*build failed[^\n]{0,80}\blean\b)",
+    re.I,
+)
 QUESTIONS = {"cls": {"type": "choice", "instructions": "Classify the dominant cause of this failed CI job from its log tail", "criteria": {
     "compile-error": "compiler or linker error, type error, missing symbol, build syntax error",
     "test-red": "a test assertion failed or panicked; the build itself succeeded",
@@ -424,10 +443,35 @@ def load_log(source, repo):
     return text, tag
 
 
+def classify_formal_proof(text):
+    """Deterministic p=1.0 classifier for Kani/Lean 4 CI failures on already-redacted log text, or None if not formal.
+
+    Priority: anti-gaming (`lean-sorry-or-axiom`) > Kani unwind/timeout (`kani-unwind-timeout`, checked before
+    `kani-counterexample` because Kani also prints `VERIFICATION:- FAILED` on unwind failures) > Kani counterexample
+    (`kani-counterexample`) > Lean 4 / Lake build failure (`lean-build-red`). Linear-time and ANSI-stripped."""
+    if not text or text == REDACTION_FAILED:
+        return None
+    clean = ANSI_SGR_RE.sub("", text)
+    if FORMAL_SORRY_AXIOM_RE.search(clean):
+        return "lean-sorry-or-axiom"
+    if FORMAL_KANI_UNWIND_RE.search(clean):
+        return "kani-unwind-timeout"
+    if FORMAL_KANI_COUNTEREXAMPLE_RE.search(clean) or ("Failed Checks:" in clean and "Status: FAILURE" in clean):
+        return "kani-counterexample"
+    if FORMAL_LEAN_BUILD_RE.search(clean):
+        return "lean-build-red"
+    return None
+
+
 def run(source, repo):
     text, tag, full_bytes = load_log_sized(source, repo)
     if not text:
         return "CI-CLASS: unknown (no log)"
+    # Local-only deterministic formal-proof check returns one of 4 fixed constants (zero bytes leave the host)
+    # and runs before key-body redaction so long CamelCase `.lean` paths are not masked as base64.
+    formal_cls = classify_formal_proof(text)
+    if formal_cls:
+        return "CI-CLASS: %s p=1.0 %s" % (formal_cls, tag)
     text = redact(text)
     try:
         answers = jev.call_jev(text, QUESTIONS, timeout=jev.CI_CLASS_TIMEOUT_SECS, tag="ci-class",
