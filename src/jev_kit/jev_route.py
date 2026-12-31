@@ -70,6 +70,11 @@ SECURITY_GLOBS = (
     "*auth*", "*tls*", "*ssrf*", "*crypto*", "*encrypt*", "*decrypt*", "*cipher*", "*signing*", "*signature*",
     "*federat*", "*gate*", "*secret*", "*credential*", "*password*", "*token*", "*permission*", "*privacy*",
     "*governance*", "*sandbox*", "*acl*", "*cert*", "*keyring*", "*validate_input*",
+    "formal/lean/*/spec/*", "formal/lean/spec/*", "formal/spec/*",
+    "*/formal/lean/*/spec/*", "*/formal/lean/spec/*", "*/formal/spec/*",
+    "formal/lean/*/audit.lean", "*/formal/lean/*/audit.lean",
+    "formal/check_proofs.py", "formal/lean/check_proofs.py",
+    "*/formal/check_proofs.py", "*/formal/lean/check_proofs.py",
 )
 # Paths under these prefixes, or ending in these suffixes, are docs/CI/test material exempt from the security glob floor.
 FLOOR_EXEMPT_PREFIXES = ("docs/", "tests/", "changelog.d/", ".github/")

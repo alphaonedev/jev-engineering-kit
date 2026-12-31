@@ -55,9 +55,18 @@ FALLBACK_MATCH_BUDGET = 100
 GH_LOG_TIMEOUT_SECS = 120
 RUN_ID_RE = re.compile(r"\d+\Z")
 SOURCE_JEV, SOURCE_FALLBACK = "jev", "fallback"
-FALLBACK_RE = re.compile(r"error|FAILED|panicked|error\[E", re.I)
-PREFILTER_RE = re.compile(r"error|FAILED|panicked|fatal|assertion|exception|traceback|timed out|segfault|killed|"
-                          r"exit code [1-9]|aborting|could not compile|unresolved|mismatch|denied", re.I)
+FALLBACK_RE = re.compile(
+    r"error|FAILED|panicked|error\[E|Status:\s*FAILURE|Failed Checks:|unwinding assertion|"
+    r"Concrete playback|sorryAx|declaration uses 'sorry'|disallowed axiom|unsolved goals",
+    re.I,
+)
+PREFILTER_RE = re.compile(
+    r"error|FAILED|panicked|fatal|assertion|exception|traceback|timed out|segfault|killed|"
+    r"exit code [1-9]|aborting|could not compile|unresolved|mismatch|denied|"
+    r"Status:\s*FAILURE|Failed Checks:|unwinding assertion|Concrete playback|"
+    r"sorryAx|declaration uses 'sorry'|disallowed axiom|unsolved goals",
+    re.I,
+)
 TOKEN_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]{3,}")
 PREFILTER_KEYWORD_WEIGHT = 1
 PREFILTER_HIT_WEIGHT = 5
