@@ -10,7 +10,7 @@ Zero `pip install` required — every module in `src/jev_kit/` uses the Python 3
 git clone https://github.com/alphaonedev/jev-engineering-kit.git
 cd jev-engineering-kit
 
-# Verify offline (zero network calls): 92 unit tests + 6 helper self-tests
+# Verify offline (zero network calls): 97 unit tests + 6 helper self-tests (108 assertions)
 python3 -m unittest discover -s tests -v
 for s in jev_airlock jev_bench_cluster jev_cve_triage jev_doc_drift jev_research_triage jev_soak_triage; do
   python3 "src/jev_kit/${s}.py" --self-test
@@ -44,8 +44,8 @@ done
    `python3 src/jev_kit/jev_route.py --pr <N> | --files <file-or-csv> --title "<title>" [--format toon|json]`
 5. **`jev_recall.py`** — Pre-ranks and deduplicates wide `ai-memory` SQLite recall results (`?mode=ro`, priority-10 directives verbatim, 32 KiB cap).
    `python3 src/jev_kit/jev_recall.py --query "<task>" [--namespace NS] [--k 5] [--wide 30] [--digest] [--measure] [--format toon|json]`
-6. **`jev_airlock.py`** — Screens untrusted external text (issues, PR comments, logs) for prompt injection; fails closed to `QUARANTINE`.
-   `python3 src/jev_kit/jev_airlock.py <text-file> | --stdin [--source <label>] [--format toon|json] [--self-test]`
+6. **`jev_airlock.py`** — Layer 1 untrusted-intake airlock (role-spoof, exfil-image, obfuscated-blob pre-screen + 96-bit cryptographic nonce framing + `airlock.v1` sticky taint envelope; fails closed to `QUARANTINE`).
+   `python3 src/jev_kit/jev_airlock.py <text-file> | --stdin [--source <label>] [--emit-framed] [--structured-envelope] [--format toon|json] [--self-test]`
 7. **`jev_cve_triage.py`** — Triages Dependabot / `cargo-audit` / `npm audit` / generic advisory JSON with deterministic CVSS v3.0/v3.1 fail-closed escalation.
    `python3 src/jev_kit/jev_cve_triage.py <advisories-file.json> [--repo ai-memory-mcp|ai-memory-cloud|sdks] [--max-items 25] [--format toon|json] [--self-test]`
 8. **`jev_soak_triage.py`** — Scans GB-scale multi-node soak logs for hard errors (panic/OOM/5xx) and clustered warning anomalies.
@@ -67,6 +67,14 @@ done
   `python3 src/jev_kit/jev.py --state-file F | --state 'text' | --state-json F --questions Q.json [--model <pinned-model>] [--timeout 20] [--tag NAME] [--format toon|json]`
 - **`toon.py`** — Lossless stdlib TOON encoder/decoder (exit 2 on bad input).
   `python3 src/jev_kit/toon.py [--decode] [file]`
+
+## 4-Layer Defense-in-Depth Untrusted Intake Architecture
+
+Never treat `jev_airlock.py` alone as a 100% guarantee against prompt injection. Pair all four layers for untrusted external text:
+1. **Layer 1 (`jev_airlock.py --structured-envelope`):** $0 linear-time pre-screen (Unicode smuggling, role-spoof tokens, Markdown exfil image beacons, obfuscated hex/base64 blobs) + fail-closed `QUARANTINE` + 96-bit per-run cryptographic nonce framing (`<UNTRUSTED_DATA_<nonce>>`) emitted ONLY on `SAFE` (`null` on `QUARANTINE`/`SECURITY_ESCALATE`).
+2. **Layer 2 (Zero-Capability Reader Sandbox):** zero file writes, zero shell execution, zero secrets, zero network.
+3. **Layer 3 (Dual-LLM Data-vs-Control Separation):** reduce the `SAFE` nonce-framed envelope into strict closed JSON (`{component, symptom, repro_steps}`) before a privileged agent reads it.
+4. **Layer 4 (Sticky Cryptographic Taint):** permanent `authority_origin: "external_untrusted"`, `tainted: true`, `max_privilege: "read_only_sandbox_only"`, `allow_direct_execution: false` — native `ai-memory v1.1.0` `AuthorityOrigin` integration so tainted inputs can never override signed `OperatorDirective` rules.
 
 ## Do NOT Route to Jev (Anti-Patterns)
 

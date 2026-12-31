@@ -481,12 +481,12 @@ footer.am-legal{
   </div>
   <div class="uc-grid">
     <div class="uc-card sec-top">
-      <div class="uc-meta"><span class="uc-file">jev_airlock.py</span><span class="uc-roi">Fail-Closed Airlock</span></div>
+      <div class="uc-meta"><span class="uc-file">jev_airlock.py</span><span class="uc-roi">Layer 1 &middot; 96-Bit Nonce</span></div>
       <h4>6. Untrusted Input Prompt-Injection Airlock</h4>
-      <p><b>Problem:</b> Public GitHub issues, external PR comments, and third-party logs can embed prompt-injection instructions aimed at hijacking coding agents or leaking credentials.</p>
-      <div class="uc-inv"><b>Fail-Closed Invariant</b>Defaults to <code>QUARANTINE</code> on any injection signal, confidence <code>&lt; 0.80</code>, unreadable input, or Jev outage — untrusted text never silently passes as <code>SAFE</code>.</div>
-      <div class="cli-box cmd" data-copy='python3 src/jev_kit/jev_airlock.py untrusted-comment.txt --source "issue#123" --format toon'>
-        <code>python3 src/jev_kit/jev_airlock.py untrusted-comment.txt --source "issue#123"</code>
+      <p><b>Problem:</b> Public GitHub issues, external PR comments, and third-party logs can embed prompt injections, LLM role-spoofing tokens, Markdown image exfiltration beacons, or obfuscated blobs aimed at hijacking coding agents.</p>
+      <div class="uc-inv"><b>Fail-Closed Invariant</b>Layer 1 of the 4-layer intake architecture: $0 linear-time pre-screen + fail-closed <code>QUARANTINE</code> (<code>frame_nonce: null</code>, <code>framed_text: null</code>) + 96-bit nonce-framed <code>airlock.v1</code> envelope with sticky <code>tainted: true</code> even on <code>SAFE</code>.</div>
+      <div class="cli-box cmd" data-copy='python3 src/jev_kit/jev_airlock.py untrusted-comment.txt --source "issue#123" --structured-envelope --format json'>
+        <code>python3 src/jev_kit/jev_airlock.py untrusted-comment.txt --structured-envelope --format json</code>
         <span class="copy">Copy</span>
       </div>
     </div>
@@ -661,7 +661,7 @@ footer.am-legal{
       <ul>
         <li><b><code>import jev</code>:</b> <b>3.9&nbsp;ms</b> — lazy stdlib imports keep cold CLI startup minimal.</li>
         <li><b><code>redact(2&nbsp;MiB)</code>:</b> <b>38&nbsp;ms</b> — ASCII C-level literal pre-filtering + linear-time regexes.</li>
-        <li><b><code>jev_airlock.prescreen(32&nbsp;KiB)</code>:</b> <b>1.0&nbsp;ms</b> — deterministic injection, Unicode bidi/tag, and pipe-to-shell pre-screen before egress.</li>
+        <li><b><code>jev_airlock.prescreen(32&nbsp;KiB)</code>:</b> <b>1.4&nbsp;ms</b> — deterministic linear-time injection, role-spoof, Markdown exfil beacon, obfuscated blob, Unicode bidi/tag, and pipe-to-shell pre-screen before egress.</li>
         <li><b><code>jev_soak_triage</code> 30k-line scan:</b> <b>21.8&nbsp;ms</b> — single-pass whole-buffer redaction + literal pre-filter.</li>
         <li><b>Wire &amp; batch efficiency:</b> bounded <b>4-way concurrent multi-batching</b> (deterministic ordering, single <code>saved_bytes</code> attribution) + <code>Accept-Encoding: gzip</code> decompression.</li>
       </ul>
@@ -749,6 +749,15 @@ footer.am-legal{
       <h3>Zero third-party dependencies</h3>
       <p>Every module in <code>src/jev_kit/</code> uses Python 3.11+ stdlib only — enforced automatically in GitHub Actions by an AST import audit on every commit and pull request.</p>
     </div>
+  </div>
+
+  <div class="explain" style="margin-top:24px">
+    <h3>4-Layer Defense-in-Depth Untrusted Intake Architecture</h3>
+    <p><b>No single classifier — including <code>jev_airlock.py</code> alone — is a 100% guarantee against prompt injection.</b> Production untrusted intake combines four independent containment layers:</p>
+    <p><b>1. Layer 1 — <code>jev_airlock.py --structured-envelope</code>:</b> $0 linear-time (<code>O(N)</code>) pre-screen quarantining Unicode smuggling, LLM chat-template role-spoof tokens, Markdown query-string image beacons, and obfuscated hex/base64 blobs (exempting 40-char git SHAs and 64-char SHA-256 digests), plus fail-closed <code>QUARANTINE</code> and per-run 96-bit cryptographic nonce framing (<code>&lt;UNTRUSTED_DATA_nonce&gt;</code>) emitted <b>only</b> on <code>SAFE</code>.</p>
+    <p><b>2. Layer 2 — Zero-Capability Reader Sandbox:</b> any reader inspecting a <code>SAFE</code> envelope runs with zero file writes, zero shell execution, zero secrets, and zero network egress.</p>
+    <p><b>3. Layer 3 — Dual-LLM Data-vs-Control Separation:</b> the sandboxed reader reduces the <code>SAFE</code> nonce-framed envelope into strict closed JSON (<code>{component, symptom, repro_steps}</code>) before a privileged coding agent sees it.</p>
+    <p><b>4. Layer 4 — Sticky Cryptographic Taint:</b> every envelope permanently stamps <code>authority_origin: "external_untrusted"</code>, <code>tainted: true</code>, <code>max_privilege: "read_only_sandbox_only"</code>, and <code>allow_direct_execution: false</code> — mapping 1-to-1 into <code>ai-memory v1.1.0</code> <code>AuthorityOrigin</code> so untrusted inputs can never override signed <code>OperatorDirective</code> rules.</p>
   </div>
 </div></section>
 

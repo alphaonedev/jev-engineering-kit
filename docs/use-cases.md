@@ -49,14 +49,22 @@ All helpers share the same fail-closed contract:
 ## 2. Security & Supply-Chain Defense
 
 ### 2.1 Untrusted Input Prompt-Injection Airlock (`jev_airlock.py`)
-- **Problem:** Public GitHub issues, external PR comments, webhook payloads, and third-party logs can carry prompt injections aimed at hijacking coding agents or exfiltrating credentials.
-- **Typical ROI:** Screens untrusted text in ~100 ms before a frontier agent ever touches it.
-- **Fail-Closed Invariant:** Fail-closed `QUARANTINE` verdict on injection indicators, confidence below `0.80`, unreadable input, or Jev unavailability — untrusted text never silently passes as `SAFE`.
+- **Problem:** Public GitHub issues, external PR comments, webhook payloads, and third-party logs can carry prompt injections, LLM chat-template role-spoofing tokens, Markdown image exfiltration beacons, or obfuscated instruction blobs aimed at hijacking coding agents or exfiltrating credentials.
+- **Typical ROI:** Runs a $0 linear-time (`O(N)`) local pre-screen (~1.4 ms per 32 KiB) and screens remaining untrusted text in ~100 ms before a downstream sandbox or agent touches it.
+- **4-Layer Defense-in-Depth Architecture:** `jev_airlock.py` alone is never claimed as a 100% guarantee against prompt injection; it serves as **Layer 1** of four coordinated layers:
+  1. **Layer 1 — `jev_airlock.py --structured-envelope`:** Fail-closed pre-screen (Unicode smuggling, HTML comments, role-spoof delimiters, Markdown query-string image beacons, obfuscated hex/base64 blobs) + Jev screening + 96-bit cryptographic per-run nonce framing (`<UNTRUSTED_DATA_<nonce>>`) emitted **only** on `SAFE`.
+  2. **Layer 2 — Zero-Capability Reader Sandbox:** Zero write, zero shell, zero secret, zero network when reading a `SAFE` framed envelope.
+  3. **Layer 3 — Dual-LLM Data-vs-Control Separation:** Reduce the `SAFE` nonce-framed envelope into strict closed JSON (`{component, symptom, repro_steps}`) before any privileged agent acts on it.
+  4. **Layer 4 — Sticky Cryptographic Taint:** Every envelope permanently stamps `authority_origin: "external_untrusted"`, `tainted: true`, `max_privilege: "read_only_sandbox_only"`, and `allow_direct_execution: false` — mapping 1-to-1 into `ai-memory v1.1.0` `AuthorityOrigin` so external data can never override signed `OperatorDirective` rules.
+- **Fail-Closed Invariant:** Defaults to `QUARANTINE` (`frame_nonce: null`, `framed_text: null`) on any pre-screen hit, truncation (`> 32 KiB` or line `> 4096` chars), confidence `< 0.80`, `SECURITY_ESCALATE`, unreadable input, or Jev outage — untrusted text never silently passes as `SAFE`.
 - **CLI Example:**
   ```bash
+  # Default 1-line TOON verdict (never echoes untrusted text)
   python3 src/jev_kit/jev_airlock.py untrusted-issue-comment.txt --source "issue#123" --format toon
-  # Or read from stdin / run offline self-test:
-  python3 src/jev_kit/jev_airlock.py --stdin --source "pr-comment"
+  # Closed-schema airlock.v1 envelope with 96-bit nonce framing (SAFE only) + sticky taint metadata
+  python3 src/jev_kit/jev_airlock.py --stdin --source "pr-comment" --structured-envelope --format json
+  # Emit nonce-framed redacted text on SAFE (fail-closed null otherwise) or run offline self-test
+  python3 src/jev_kit/jev_airlock.py untrusted-issue-comment.txt --emit-framed --format toon
   python3 src/jev_kit/jev_airlock.py --self-test
   ```
 

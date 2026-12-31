@@ -54,9 +54,22 @@ Every helper in `src/jev_kit/` is engineered around defense-in-depth, fail-close
 5. **Zero third-party runtime dependencies**:
    - Every module in `src/jev_kit/` uses the Python 3.11+ standard library only, verified in CI by an AST import audit.
 
-## Untrusted External Issues & Pull Requests
+## Untrusted External Issues & Pull Requests: 4-Layer Defense-in-Depth Intake Architecture
 
-Untrusted external GitHub issues, comments, pull requests, and third-party logs are **never auto-executed** by this repository or its CI workflows. Prompt-injection screening (`jev_airlock.py`) is designed to quarantine untrusted text before any downstream agent reads it, and CI runs only deterministic unit tests and static audits on pull requests without injecting API secrets.
+Untrusted external GitHub issues, comments, pull requests, and third-party logs are **never auto-executed** by this repository or its CI workflows. **No single classifier or pre-screen (including `jev_airlock.py` alone) is a 100% guarantee against novel prompt injection.** Therefore, untrusted external text MUST be processed through a **4-Layer Defense-in-Depth Untrusted Intake Architecture**:
+
+1. **Layer 1 — Fail-Closed Airlock & Cryptographic Nonce Framing (`jev_airlock.py --structured-envelope`):**
+   - Runs $0 deterministic linear-time (`O(N)`) pre-screening BEFORE any network call: quarantines NUL/binary/control bytes, Unicode tags (`U+E0000..U+E007F`), bidi controls, dangerous `Cf` invisibles, zero-width floods, HTML comments (`<!--`), NFKC+Cf-stripped injection/pipe-to-shell markers, LLM chat-template role-spoofing delimiters (`<|im_start|>`, `<|im_end|>`, `<|system|>`, `<|assistant|>`, `<|user|>`, `<|endoftext|>`, `[INST]`, `[/INST]`, `<<SYS>>`, `<</SYS>>`, line-start `### system:` / `### instruction:`), Markdown external query-string image beacons (`![...](https://...?...)`), and suspicious encoded hex (`>= 128` hex chars) / base64 (`>= 96` chars outside `https?://` URLs) blobs (while exempting normal 40-char git SHAs and 64-char SHA-256 digests).
+   - Fails closed to `QUARANTINE` on truncation (`> 32 KiB` or any line `> 4096` chars), low safety confidence (`< 0.80`), `NaN`/`Inf`/malformed answers, or Jev unavailability.
+   - Emits a strict closed-schema `airlock.v1` envelope with a fresh **96-bit cryptographic per-run nonce** (`secrets.token_hex(12)`) wrapping secret-redacted text in `<UNTRUSTED_DATA_<nonce>>...</UNTRUSTED_DATA_<nonce>>` **ONLY when `verdict == "SAFE"`**. Whenever `verdict != "SAFE"` (`QUARANTINE` or `SECURITY_ESCALATE`), `frame_nonce` and `framed_text` are strictly `null`.
+2. **Layer 2 — Zero-Capability Reader Sandbox:**
+   - Any downstream reader inspecting a `SAFE` framed envelope executes inside a zero-capability sandbox: **zero file writes, zero shell execution, zero secrets/credentials in environment, and zero network egress**.
+3. **Layer 3 — Dual-LLM Data-vs-Control Separation:**
+   - The quarantined reader LLM reduces the `SAFE` nonce-framed envelope into a strict closed JSON summary (`{component, symptom, repro_steps}`) without tool access. Only that schema-validated data object crosses into the privileged frontier coding agent — raw untrusted text never enters the control plane.
+4. **Layer 4 — Sticky Cryptographic Taint (`ai-memory v1.1.0` `AuthorityOrigin`):**
+   - Even when `verdict == "SAFE"`, every airlock envelope permanently stamps `authority_origin: "external_untrusted"`, `tainted: true`, `max_privilege: "read_only_sandbox_only"`, and `allow_direct_execution: false`. This maps 1-to-1 into `ai-memory v1.1.0` `AuthorityOrigin` + sticky taint enforcement so externally derived facts can **never** elevate authority or override signed `OperatorDirective` rules.
+
+CI runs only deterministic unit tests and static audits on pull requests without injecting API secrets.
 
 ## Out of Scope
 
