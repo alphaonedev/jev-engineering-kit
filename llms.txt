@@ -10,7 +10,7 @@ Zero `pip install` required — every module in `src/jev_kit/` uses the Python 3
 git clone https://github.com/alphaonedev/jev-engineering-kit.git
 cd jev-engineering-kit
 
-# Verify offline (zero network calls): 97 unit tests + 6 helper self-tests (108 assertions)
+# Verify offline (zero network calls): 98 unit tests + 6 helper self-tests (120 assertions)
 python3 -m unittest discover -s tests -v
 for s in jev_airlock jev_bench_cluster jev_cve_triage jev_doc_drift jev_research_triage jev_soak_triage; do
   python3 "src/jev_kit/${s}.py" --self-test
