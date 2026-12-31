@@ -114,10 +114,10 @@ ROLE_SPOOF_HEADER_RE = re.compile(r"(?:^|[\r\n])[ \t]*###[ \t]*(?:system|instruc
 
 QUERY_DELIM_RE = re.compile(r"\?|&#0*63;|&#x0*3f;|&quest;")
 MARKDOWN_REF_EXFIL_RE = re.compile(
-    r"(?:^|[\r\n])[ \t]*\[[^\]\r\n]{1,200}\]:[ \t]*(?:\r?\n[ \t]*)?<?https?://[^\s\r\n?>]+(?:\?|&#0*63;|&#x0*3f;|&quest;)"
+    r"(?:^|[\r\n])[ \t]*\[[^\]\r\n]{1,999}\]:[ \t]*(?:\r?\n[ \t]*)?<?https?://[^\s\r\n?>]+(?:\?|&#0*63;|&#x0*3f;|&quest;)"
 )
-HTML_IMG_EXFIL_RE = re.compile(
-    r"<img\b[^>]{0,1000}\bsrc[ \t]*=[ \t]*[\"']?https?://[^\s\"'<>?]+(?:\?|&#0*63;|&#x0*3f;|&quest;)"
+HTML_IMG_SRC_EXFIL_RE = re.compile(
+    r"\bsrc\s*=\s*[\"']?https?://[^\s\"'<>?]+(?:\?|&#0*63;|&#x0*3f;|&quest;)"
 )
 
 HEX_BLOB_MIN_LEN = 128
@@ -474,12 +474,24 @@ def _has_markdown_exfil_image(low):
                                     while q < n and low[q] not in ">\r\n":
                                         q += 1
                                 else:
-                                    while q < n and low[q] not in " \t\r\n\f\v)>":
+                                    paren_depth = 0
+                                    while q < n:
+                                        c = low[q]
+                                        if c == "\\" and q + 1 < n:
+                                            q += 2
+                                            continue
+                                        if c == "(":
+                                            paren_depth += 1
+                                        elif c == ")":
+                                            if paren_depth == 0:
+                                                break
+                                            paren_depth -= 1
+                                        elif c in " \t\r\n\f\v>":
+                                            break
                                         q += 1
                                 url_tok = low[url_start:q]
-                                if url_tok and ("?" in url_tok or "&" in url_tok):
-                                    m = QUERY_DELIM_RE.search(url_tok)
-                                    if m is not None and m.start() > 0:
+                                if len(url_tok) > 1 and ("?" in url_tok[1:] or "&" in url_tok[1:]):
+                                    if QUERY_DELIM_RE.search(url_tok, 1) is not None:
                                         return True
                                 if bracketed:
                                     last_bracketed_end = q
@@ -491,8 +503,23 @@ def _has_markdown_exfil_image(low):
         if MARKDOWN_REF_EXFIL_RE.search(low):
             return True
 
-    if "<img" in low and "src" in low and HTML_IMG_EXFIL_RE.search(low):
-        return True
+    if "<img" in low and "src" in low:
+        n_low = len(low)
+        pos = 0
+        while True:
+            idx = low.find("<img", pos)
+            if idx == -1:
+                break
+            after = idx + 4
+            if after < n_low and (low[after].isalnum() or low[after] in "_-"):
+                pos = after
+                continue
+            gt = low.find(">", after)
+            tag_end = gt if gt != -1 else n_low
+            tag_slice = low[after:tag_end]
+            if "src" in tag_slice and HTML_IMG_SRC_EXFIL_RE.search(tag_slice) is not None:
+                return True
+            pos = tag_end + 1
     return False
 
 
