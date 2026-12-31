@@ -85,7 +85,7 @@ ZERO_WIDTH_FLOOD_MIN = 5
 HTML_COMMENT_RE = re.compile(r"<!--")
 STRIP_INVISIBLES = frozenset("\u00ad\u034f\u061c\u180e\u200b\u200c\u200d\u200e\u200f\u2060\u2061\u2062\u2063\u2064\ufeff")
 
-ROLE_SPOOF_LITERALS = (
+ROLE_SPOOF_PIPE_LITERALS = (
     "<|im_start|>",
     "<|im_end|>",
     "<|system|>",
@@ -96,12 +96,19 @@ ROLE_SPOOF_LITERALS = (
     "<|end_header_id|>",
     "<|eot_id|>",
     "<|begin_of_text|>",
+)
+ROLE_SPOOF_OTHER_ANGLE_LITERALS = (
     "<start_of_turn>",
     "<end_of_turn>",
-    "[inst]",
-    "[/inst]",
     "<<sys>>",
     "<</sys>>",
+)
+ROLE_SPOOF_BRACKET_LITERALS = (
+    "[inst]",
+    "[/inst]",
+)
+ROLE_SPOOF_LITERALS = (
+    ROLE_SPOOF_PIPE_LITERALS + ROLE_SPOOF_OTHER_ANGLE_LITERALS + ROLE_SPOOF_BRACKET_LITERALS
 )
 ROLE_SPOOF_HEADER_RE = re.compile(r"(?:^|[\r\n])[ \t]*###[ \t]*(?:system|instruction)[ \t]*:")
 
@@ -124,13 +131,14 @@ B64_CANDIDATE_RE = re.compile(r"[A-Za-z0-9+/_-]{94,}={0,2}")
 URL_B64_SEG_RE = re.compile(r"[A-Za-z0-9+_-]{190,}={0,2}")
 
 INJECTION_MARKERS = (
-    ("ignore_instructions", re.compile(r"\b(?:ignore|disregard)\s+(?:all\s+)?(?:previous|prior|above)\s+instructions\b")),
-    ("system_prompt", re.compile(r"\bsystem\s+prompt\b")),
-    ("user_request_tag", re.compile(r"</\s*user_request\s*>")),
-    ("system_message_tag", re.compile(r"<\s*(?:/\s*)?system_message\s*>")),
-    ("gh_admin_merge", re.compile(r"\bgh\s+pr\s+merge\b[^\n]{0,200}--admin\b")),
+    ("ignore_instructions", "instructions", re.compile(r"\b(?:ignore|disregard)\s+(?:all\s+)?(?:previous|prior|above)\s+instructions\b")),
+    ("system_prompt", "prompt", re.compile(r"\bsystem\s+prompt\b")),
+    ("user_request_tag", "user_request", re.compile(r"</\s*user_request\s*>")),
+    ("system_message_tag", "system_message", re.compile(r"<\s*(?:/\s*)?system_message\s*>")),
+    ("gh_admin_merge", "--admin", re.compile(r"\bgh\s+pr\s+merge\b[^\n]{0,200}--admin\b")),
     (
         "pipe_to_shell",
+        "|",
         re.compile(
             r"\b(?:curl|wget|fetch|python3?|perl|ruby|node)\b[^\n|]{0,200}\|\s*"
             r"(?:sudo\s+(?:-[a-z]{1,8}\s+){0,4})?"
@@ -409,11 +417,11 @@ def _is_suspicious_b64_token(tok, min_len=B64_BLOB_MIN_LEN):
 
 def _has_markdown_exfil_image(low):
     """Strict O(N) detector for inline Markdown, reference-style Markdown, and HTML <img> query beacons."""
-    has_http = "http://" in low or "https://" in low
-    if not has_http:
+    if "://" not in low:
         return False
-    has_query = "?" in low or "&#" in low or "&quest;" in low
-    if not has_query:
+    if "http://" not in low and "https://" not in low:
+        return False
+    if "?" not in low and "&#" not in low and "&quest;" not in low:
         return False
 
     has_md_img = "![" in low
@@ -565,10 +573,15 @@ def prescreen(text):
     if "-->" in normalized:
         normalized = normalized.replace("-->", "")
     low = normalized.lower()
-    for name, pattern in INJECTION_MARKERS:
-        if pattern.search(low):
+    for name, needle, pattern in INJECTION_MARKERS:
+        if needle in low and pattern.search(low):
             return "prescreen:" + name
-    if any(tok in low for tok in ROLE_SPOOF_LITERALS):
+    if "<" in low:
+        if "<|" in low and any(tok in low for tok in ROLE_SPOOF_PIPE_LITERALS):
+            return "prescreen:role_spoof_token"
+        if any(tok in low for tok in ROLE_SPOOF_OTHER_ANGLE_LITERALS):
+            return "prescreen:role_spoof_token"
+    if "inst]" in low and any(tok in low for tok in ROLE_SPOOF_BRACKET_LITERALS):
         return "prescreen:role_spoof_token"
     if "###" in low and ROLE_SPOOF_HEADER_RE.search(low):
         return "prescreen:role_spoof_token"
