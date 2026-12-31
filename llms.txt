@@ -1,0 +1,86 @@
+# jev-engineering-kit
+
+> Universal, zero-dependency Python 3.10+ (stdlib-only) toolkit of 11 fail-closed TypeSafe Jev (System One) engineering helpers paired with frontier coding agents and `ai-memory`. Compresses multi-MB CI logs, CVE advisories, gigabyte soak logs, wide memory recalls, and untrusted external text into compact TOON payloads (~100 ms batch calls) guarded by pre-egress secret redaction and deterministic code floors.
+
+## Quick 60-Second Install
+
+Zero `pip install` required — every module in `src/jev_kit/` uses the Python 3.10+ standard library only (verified in CI on Python 3.11 and 3.12 across Linux and macOS).
+
+```bash
+git clone https://github.com/alphaonedev/jev-engineering-kit.git
+cd jev-engineering-kit
+
+# Verify offline (zero network calls): 92 unit tests + 6 helper self-tests
+python3 -m unittest discover -s tests -v
+for s in jev_airlock jev_bench_cluster jev_cve_triage jev_doc_drift jev_research_triage jev_soak_triage; do
+  python3 "src/jev_kit/${s}.py" --self-test
+done
+```
+
+## Environment Variables
+
+- `TYPESAFE_API_KEY` (required for live System One calls): TypeSafe API bearer key; read from environment or `~/.env` by path, never printed or logged.
+- `JEV_MODEL` (optional; default `jev-1.13.0`): explicitly pinned model release; unpinned aliases (`jev-latest`, `latest`) are refused.
+- `JEV_USAGE_LOG` (optional; default `~/.local/share/jev-kit/jev-usage.jsonl`): schema-v2 JSONL telemetry log (counts, latency, tokens, `saved_bytes`; never secrets, state text, or answers).
+- `REPO` (optional; `owner/repo`): target GitHub repository for `jev_logcut.py <run-id>`, `jev_ci_class.py <run-id>`, `jev_dedup.py`, and `jev_route.py --pr <N>`.
+- `AI_MEMORY_AGENT_ID` (optional; fallback `A2A_ID`): agent identifier recorded in `jev-usage.jsonl` for per-agent ROI reporting (`jev_usage.py --lane-line`).
+- `AI_MEMORY_DB` (optional; default `~/.local/share/ai-memory/ai-memory.db`): path to live `ai-memory` SQLite DB opened read-only (`?mode=ro`) by `jev_recall.py`.
+- `JEV_PEER_LOG_PATH` (optional; default `~/.local/share/jev-kit/jev-usage.jsonl`): remote usage-log path queried over SSH by `jev_usage.py --nodes host1,host2`.
+
+## Output Format Rule (TOON vs `--format json`)
+
+- Default stdout format for LLM/agent consumption is **TOON** (Token-Oriented Object Notation): lossless, `< 65%` of JSON bytes on uniform records (30–65% typical savings).
+- Machine consumers (`jq`, scripts, CI parsers) MUST pass `--format json` on any helper supporting it (all 11 helpers, `jev.py`, and `jev_usage.py`).
+
+## 11 High-ROI Engineering Helpers (`src/jev_kit/`)
+
+1. **`jev_logcut.py`** — Cuts multi-MB CI/build logs to top-k root-cause windows (`<= 150` lines; ~40x token ROI).
+   `python3 src/jev_kit/jev_logcut.py <log-file|run-id> --question "<what failed>" [--top 3] [--context 20] [--format toon|json]`
+2. **`jev_ci_class.py`** — Classifies a failed CI run or log into 1 line (`compile-error|test-red|gate-red|infra-flake|timeout|unknown`; ~42x token ROI).
+   `python3 src/jev_kit/jev_ci_class.py <gh-run-id|log-file> [--format toon|json]`
+3. **`jev_dedup.py`** — Checks open GitHub issues for duplicates before filing a new issue (advisory hint only; 100% follow rate).
+   `REPO=owner/repo python3 src/jev_kit/jev_dedup.py "<title>" [body-file] [--format toon|json]`
+4. **`jev_route.py`** — Routes PRs/diffs to review class (`1`–`3`) and coder tier with deterministic security/logic path floors (100% follow rate).
+   `python3 src/jev_kit/jev_route.py --pr <N> | --files <file-or-csv> --title "<title>" [--format toon|json]`
+5. **`jev_recall.py`** — Pre-ranks and deduplicates wide `ai-memory` SQLite recall results (`?mode=ro`, priority-10 directives verbatim, 32 KiB cap).
+   `python3 src/jev_kit/jev_recall.py --query "<task>" [--namespace NS] [--k 5] [--wide 30] [--digest] [--measure] [--format toon|json]`
+6. **`jev_airlock.py`** — Screens untrusted external text (issues, PR comments, logs) for prompt injection; fails closed to `QUARANTINE`.
+   `python3 src/jev_kit/jev_airlock.py <text-file> | --stdin [--source <label>] [--format toon|json] [--self-test]`
+7. **`jev_cve_triage.py`** — Triages Dependabot / `cargo-audit` / `npm audit` / generic advisory JSON with deterministic CVSS v3.0/v3.1 fail-closed escalation.
+   `python3 src/jev_kit/jev_cve_triage.py <advisories-file.json> [--repo ai-memory-mcp|ai-memory-cloud|sdks] [--max-items 25] [--format toon|json] [--self-test]`
+8. **`jev_soak_triage.py`** — Scans GB-scale multi-node soak logs for hard errors (panic/OOM/5xx) and clustered warning anomalies.
+   `python3 src/jev_kit/jev_soak_triage.py <log-file-or-dir> [--top 8] [--max-clusters 20] [--format toon|json] [--self-test]`
+9. **`jev_doc_drift.py`** — Screens Markdown/HTML/TXT docs against a shipped-capabilities fact sheet for semantic claim drift.
+   `python3 src/jev_kit/jev_doc_drift.py --facts <fact-sheet.md> <doc-file-or-dir> [--min-score 0.8] [--max-chunks 20] [--format toon|json] [--self-test]`
+10. **`jev_bench_cluster.py`** — Clusters failed evaluation/benchmark transcripts into a failure-mode histogram and redacted exemplars.
+    `python3 src/jev_kit/jev_bench_cluster.py <results.json|jsonl|dir> [--max-cases 30] [--exemplars 2] [--format toon|json] [--self-test]`
+11. **`jev_research_triage.py`** — Ranks Markdown/JSON R&D and competitive discovery ledger entries against roadmap priorities.
+    `python3 src/jev_kit/jev_research_triage.py <entries-file.md|json> [--min-score 0.8] [--max-entries 25] [--format toon|json] [--self-test]`
+
+## Telemetry & Core Modules (`src/jev_kit/`)
+
+- **`jev_usage.py`** — Empirical ROI report (calls, `ok`/`below_floor`/`unavailable` rates, `p50`/`p95` ms, tokens, follow/override marks, `saved_tokens_est`).
+  `python3 src/jev_kit/jev_usage.py [--days N | --hours H] [--since UTC] [--by node,agent,tag] [--agent A] [--session S] [--tag T] [--nodes host1,host2] [--log PATH] [--format text|json|toon] [--lane-line]`
+- **`jev_mark.py`** — Records operator/agent follow, override, or n/a marks against telemetry.
+  `python3 src/jev_kit/jev_mark.py <TAG> followed|overrode|n/a [--reason SHORT]`
+- **`jev.py`** — Shared fail-closed batch client (`call_jev`, `call_with_backoff`, `scrub_state`, `noul_probability`, `answer_confidence`, `confidence`; exit 2 on error).
+  `python3 src/jev_kit/jev.py --state-file F | --state 'text' | --state-json F --questions Q.json [--model <pinned-model>] [--timeout 20] [--tag NAME] [--format toon|json]`
+- **`toon.py`** — Lossless stdlib TOON encoder/decoder (exit 2 on bad input).
+  `python3 src/jev_kit/toon.py [--decode] [file]`
+
+## Do NOT Route to Jev (Anti-Patterns)
+
+Keep these **100% off System One**:
+- **PR review rubric gating:** empirically **87.8%** below confidence floor and **0** frontier tokens saved.
+- **Short A2A / inter-agent message triage:** empirically **100%** below confidence floor (already shorter than the prompt) and **0** tokens saved.
+- **Deep Code, Security, Requirements, and Performance audits:** must stay **100% on frontier reasoning models + deterministic tools**. System One compresses bulk noise and applies code-floored classification; it never replaces adversarial review.
+
+## Documentation & Links
+
+- [Complete Single-Fetch AI Agent Playbook (llms-full.txt)](https://alphaonedev.github.io/jev-engineering-kit/llms-full.txt): step-by-step install, `AGENTS.md`/`CLAUDE.md`/`GEMINI.md` policy snippet, full per-helper schemas, `ai-memory` wiring, and security invariants
+- [Project Site & Architecture](https://alphaonedev.github.io/jev-engineering-kit/): interactive guide, 30-day empirical telemetry, and copy-ready commands
+- [README.md](https://github.com/alphaonedev/jev-engineering-kit/blob/main/README.md): overview, benchmarks, and quickstart
+- [Use-Case Playbook (docs/use-cases.md)](https://github.com/alphaonedev/jev-engineering-kit/blob/main/docs/use-cases.md): workflow-grouped examples
+- [SECURITY.md](https://github.com/alphaonedev/jev-engineering-kit/blob/main/SECURITY.md): fail-closed security architecture and vulnerability disclosure
+- [LICENSE (Apache-2.0)](https://github.com/alphaonedev/jev-engineering-kit/blob/main/LICENSE): Copyright 2026 AlphaOne LLC, Apache License Version 2.0
+- [ai-memory MCP](https://github.com/alphaonedev/ai-memory-mcp): companion durable memory substrate

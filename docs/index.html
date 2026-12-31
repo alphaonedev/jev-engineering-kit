@@ -13,6 +13,8 @@
 <title>jev-engineering-kit — System One fast-path helpers for AI engineering</title>
 <meta name="description" content="jev-engineering-kit is an open-source (Apache License 2.0), zero-dependency Python toolkit showing how software engineering teams pair TypeSafe Jev (System One) fast-path helpers with frontier coding agents and ai-memory.">
 <link rel="canonical" href="https://alphaonedev.github.io/jev-engineering-kit/">
+<link rel="alternate" type="text/plain" title="LLMs.txt" href="./llms.txt">
+<link rel="alternate" type="text/plain" title="LLMs Full Playbook" href="./llms-full.txt">
 <meta name="theme-color" content="#0c0b08">
 <style>
 :root{
@@ -233,6 +235,15 @@ tr:last-child td{border-bottom:0}
 .quickcmd:hover .copy{border-color:var(--accent);color:var(--accent-ink)}
 .quickcmd.copied .copy{color:var(--good);border-color:var(--good)}
 
+/* Multi-line copyable code / agent policy blocks */
+.codeblock{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 76px 16px 18px;margin-top:16px;cursor:pointer;overflow-x:auto}
+.codeblock pre{margin:0;font-size:12.5px;line-height:1.56;color:var(--ink);white-space:pre;font-family:var(--mono)}
+.codeblock .copy{position:absolute;top:12px;right:12px;font-family:var(--mono);font-size:11px;color:var(--ink-soft);border:1px solid var(--line);border-radius:6px;padding:3px 9px;background:var(--bg2)}
+.codeblock:hover{border-color:var(--accent)}
+.codeblock:hover .copy{border-color:var(--accent);color:var(--accent-ink)}
+.codeblock.copied .copy{border-color:var(--good);color:var(--good)}
+.codeblock-lbl{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--accent-ink);margin-bottom:8px;display:block}
+
 /* Bulletproof 6-section Legal & Disclosures Footer (matching ai-memory-mcp) */
 .am-license-pill{
   display:inline-flex;align-items:center;gap:7px;
@@ -285,6 +296,7 @@ footer.am-legal{
     <a href="#telemetry">30-Day ROI</a>
     <a href="#scheme">AI Scheme</a>
     <a href="#security">Security</a>
+    <a href="#ai-agents">For AI Agents</a>
   </nav>
   <a class="nav-cta" href="https://github.com/alphaonedev/jev-engineering-kit">GitHub</a>
 </div></div>
@@ -737,6 +749,97 @@ footer.am-legal{
       <h3>Zero third-party dependencies</h3>
       <p>Every module in <code>src/jev_kit/</code> uses Python 3.11+ stdlib only — enforced automatically in GitHub Actions by an AST import audit on every commit and pull request.</p>
     </div>
+  </div>
+</div></section>
+
+<!-- 6B. FOR AI AGENTS: INSTALL, CONFIGURE & WIRE -->
+<section id="ai-agents" class="alt"><div class="wrap">
+  <div class="sec-h">
+    <div class="eyebrow">For AI Agents</div>
+    <h2>AI Agents: <span class="a">Install, Configure &amp; Wire.</span></h2>
+    <p>Machine-readable onboarding for Claude Code, Gemini CLI, Codex, and custom agent orchestrators. Fetch <a href="./llms.txt"><code>llms.txt</code></a> for the compact index or <a href="./llms-full.txt"><code>llms-full.txt</code></a> for the complete single-fetch installation, schema, and wiring playbook — zero <code>pip install</code> required.</p>
+  </div>
+
+  <div class="hero-cta" style="margin-top:0;margin-bottom:20px">
+    <a class="btn primary" href="./llms.txt">Fetch llms.txt (Compact Index) &rarr;</a>
+    <a class="btn teal" href="./llms-full.txt">Fetch llms-full.txt (Full Playbook) &rarr;</a>
+  </div>
+
+  <div class="quickcmd cmd" data-copy='git clone https://github.com/alphaonedev/jev-engineering-kit.git &amp;&amp; cd jev-engineering-kit &amp;&amp; python3 -m unittest discover -s tests -v &amp;&amp; for s in jev_airlock jev_bench_cluster jev_cve_triage jev_doc_drift jev_research_triage jev_soak_triage; do python3 "src/jev_kit/${s}.py" --self-test; done'>
+    <span class="q">VERIFY OFFLINE</span>
+    <code>python3 -m unittest discover -s tests -v &amp;&amp; for s in jev_airlock jev_bench_cluster jev_cve_triage jev_doc_drift jev_research_triage jev_soak_triage; do python3 "src/jev_kit/${s}.py" --self-test; done</code>
+    <span class="copy">Copy</span>
+  </div>
+
+  <div class="tablewrap" style="margin-top:20px">
+    <table>
+      <thead>
+        <tr>
+          <th>Environment Variable</th>
+          <th>Default</th>
+          <th>Purpose</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b><code>TYPESAFE_API_KEY</code></b></td>
+          <td>*(required; or <code>~/.env</code>)*</td>
+          <td>TypeSafe API bearer key for live System One calls; never printed or logged.</td>
+        </tr>
+        <tr>
+          <td><b><code>JEV_MODEL</code></b></td>
+          <td><code>jev-1.13.0</code></td>
+          <td>Explicitly pinned model version; unpinned aliases (<code>jev-latest</code>) are refused.</td>
+        </tr>
+        <tr>
+          <td><b><code>JEV_USAGE_LOG</code></b></td>
+          <td><code>~/.local/share/jev-kit/jev-usage.jsonl</code></td>
+          <td>Append-only schema-v2 JSONL ROI log (counts, latency, tokens, <code>saved_bytes</code>; zero secrets).</td>
+        </tr>
+        <tr>
+          <td><b><code>REPO</code></b></td>
+          <td>*(empty)*</td>
+          <td><code>owner/repo</code> target for <code>jev_logcut.py &lt;run-id&gt;</code>, <code>jev_ci_class.py</code>, <code>jev_dedup.py</code>, and <code>jev_route.py --pr</code>.</td>
+        </tr>
+        <tr>
+          <td><b><code>AI_MEMORY_AGENT_ID</code></b></td>
+          <td>*(fallback <code>A2A_ID</code>)*</td>
+          <td>Agent attribution recorded in <code>jev-usage.jsonl</code> and summarized by <code>jev_usage.py --lane-line</code>.</td>
+        </tr>
+        <tr>
+          <td><b><code>AI_MEMORY_DB</code></b></td>
+          <td><code>~/.local/share/ai-memory/ai-memory.db</code></td>
+          <td>Live <code>ai-memory</code> SQLite database opened read-only (<code>?mode=ro</code>) by <code>jev_recall.py</code>.</td>
+        </tr>
+        <tr>
+          <td><b><code>JEV_PEER_LOG_PATH</code></b></td>
+          <td><code>~/.local/share/jev-kit/jev-usage.jsonl</code></td>
+          <td>Remote usage-log path read over SSH by <code>jev_usage.py --nodes host1,host2</code>.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="codeblock cmd" data-copy="## System One Fast-Path Policy (jev-engineering-kit)
+
+Use src/jev_kit/ as a fail-closed, advisory System One pre-processor BEFORE loading bulk artifacts into frontier context. Default stdout is compact TOON; pass --format json whenever piping into jq or scripts.
+
+- Route TO Jev (11 high-ROI helpers): jev_logcut.py, jev_ci_class.py, jev_dedup.py, jev_route.py, jev_recall.py (--measure), jev_airlock.py (quarantine untrusted external text), jev_cve_triage.py, jev_soak_triage.py, jev_doc_drift.py, jev_bench_cluster.py, jev_research_triage.py.
+- Close the ROI loop: log hints with jev_mark.py &lt;tag&gt; followed|overrode|n/a and audit via jev_usage.py --days 30 --format text.
+- NEVER route to Jev: PR review rubric gating (87.8% below floor), short A2A message triage (100% below floor), or deep Code, Security, Requirements, and Performance audits (keep 100% on frontier models + deterministic tools).">
+    <span class="codeblock-lbl">Copy-Paste Policy Snippet &middot; AGENTS.md / CLAUDE.md / GEMINI.md</span>
+    <span class="copy">Copy</span>
+    <pre>## System One Fast-Path Policy (jev-engineering-kit)
+
+Use src/jev_kit/ as a fail-closed, advisory System One pre-processor BEFORE loading bulk artifacts into frontier context.
+Default stdout is compact TOON; pass --format json whenever piping into jq or scripts.
+
+- Route TO Jev (11 high-ROI helpers): jev_logcut.py, jev_ci_class.py, jev_dedup.py, jev_route.py,
+  jev_recall.py (--measure), jev_airlock.py (quarantine untrusted external text), jev_cve_triage.py,
+  jev_soak_triage.py, jev_doc_drift.py, jev_bench_cluster.py, jev_research_triage.py.
+- Close the ROI loop: log hints with jev_mark.py &lt;tag&gt; followed|overrode|n/a and audit via jev_usage.py --days 30 --format text.
+- NEVER route to Jev: PR review rubric gating (87.8% below floor), short A2A message triage (100% below floor),
+  or deep Code, Security, Requirements, and Performance audits (keep 100% on frontier models + deterministic tools).</pre>
   </div>
 </div></section>
 
