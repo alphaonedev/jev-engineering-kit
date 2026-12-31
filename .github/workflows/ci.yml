@@ -10,8 +10,8 @@ permissions:
   contents: read
 
 jobs:
-  verify:
-    name: Verify (${{ matrix.os }} / Python ${{ matrix.python-version }})
+  test:
+    name: Test & Self-Test (${{ matrix.os }}, Python ${{ matrix.python-version }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -52,8 +52,24 @@ jobs:
                   print(f"FAIL: {script} --self-test exited {proc.returncode}", file=sys.stderr)
                   sys.exit(proc.returncode)
               ran += 1
+          if ran < 6:
+              print(f"FAIL: expected at least 6 --self-test helpers, ran {ran}", file=sys.stderr)
+              sys.exit(1)
           print(f"Self-tests passed: {ran} helper(s)")
           PY
+
+  audit:
+    name: Stdlib-Only & Docs/Legal Audit
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
       - name: Audit zero third-party imports (stdlib-only)
         run: |
@@ -87,7 +103,7 @@ jobs:
           print(f"Stdlib-only audit passed across {len(local_modules)} module(s).")
           PY
 
-      - name: Verify docs, Pages site, and Apache-2.0 legal footer
+      - name: Verify docs, Pages site, llms.txt sync, and Apache-2.0 legal footer
         run: |
           python3 - <<'PY'
           import pathlib
@@ -98,17 +114,40 @@ jobs:
               "NOTICE",
               "SECURITY.md",
               "README.md",
+              "llms.txt",
               "docs/.nojekyll",
               "docs/index.html",
               "docs/use-cases.md",
+              "docs/llms.txt",
+              "docs/llms-full.txt",
           ]
           missing = [p for p in required_files if not pathlib.Path(p).is_file()]
           if missing:
               print("Missing required files:", missing, file=sys.stderr)
               sys.exit(1)
 
+          non_empty_files = [
+              "llms.txt",
+              "docs/llms.txt",
+              "docs/llms-full.txt",
+          ]
+          empty = [p for p in non_empty_files if pathlib.Path(p).stat().st_size == 0]
+          if empty:
+              print("Empty llms files:", empty, file=sys.stderr)
+              sys.exit(1)
+
+          root_llms = pathlib.Path("llms.txt").read_bytes()
+          docs_llms = pathlib.Path("docs/llms.txt").read_bytes()
+          if root_llms != docs_llms:
+              print("FAIL: llms.txt and docs/llms.txt are not byte-identical", file=sys.stderr)
+              sys.exit(1)
+
           html = pathlib.Path("docs/index.html").read_text(encoding="utf-8")
           required_markers = [
+              'rel="alternate" type="text/plain" title="LLMs.txt" href="./llms.txt"',
+              'rel="alternate" type="text/plain" title="LLMs Full Playbook" href="./llms-full.txt"',
+              'id="ai-agents"',
+              "For AI Agents",
               "AlphaOne LLC",
               "Apache License 2.0",
               "1. Copyright, Open-Source License",
@@ -123,7 +162,7 @@ jobs:
           ]
           missing_markers = [m for m in required_markers if m not in html]
           if missing_markers:
-              print("docs/index.html missing legal markers:", missing_markers, file=sys.stderr)
+              print("docs/index.html missing required markers:", missing_markers, file=sys.stderr)
               sys.exit(1)
-          print("Docs & Apache-2.0 legal footer audit passed.")
+          print("Docs, llms.txt sync, AI Agents section, and Apache-2.0 legal footer audit passed.")
           PY

@@ -8,6 +8,7 @@
 [![Python 3.11+ Stdlib Only](https://img.shields.io/badge/Python-3.11%2B%20stdlib--only-2f7d5b.svg)](src/jev_kit/)
 
 - **GitHub Pages Guide & Architecture:** https://alphaonedev.github.io/jev-engineering-kit/
+- **For AI Agents (`llms.txt`):** [llms.txt](llms.txt) · [Complete Playbook (`llms-full.txt`)](https://alphaonedev.github.io/jev-engineering-kit/llms-full.txt)
 - **Detailed Use-Case Playbook:** [docs/use-cases.md](docs/use-cases.md)
 - **Security Architecture & Reporting:** [SECURITY.md](SECURITY.md)
 
@@ -15,7 +16,7 @@
 
 ## Quickstart
 
-Zero `pip install` required — every helper uses the **Python 3.11+ standard library only**.
+Zero `pip install` required — every helper uses the **Python 3.11+ standard library only** (compatible with Python 3.10+ stdlib). AI coding agents can fetch [`llms.txt`](llms.txt) or the full single-fetch playbook at [https://alphaonedev.github.io/jev-engineering-kit/llms-full.txt](https://alphaonedev.github.io/jev-engineering-kit/llms-full.txt) for drop-in `AGENTS.md`/`CLAUDE.md`/`GEMINI.md` wiring.
 
 ```bash
 git clone https://github.com/alphaonedev/jev-engineering-kit.git
